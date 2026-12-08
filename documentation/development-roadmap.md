@@ -1,6 +1,11 @@
 # Development Roadmap
 
-## Stage 0 - Initialization (current)
+> The current UAS build already ships the frontend stages as a local-state demo:
+> design foundations, Expo Router navigation, auth preview, task create/edit/
+> finish/history, profile, camera/gallery avatar, and local task reminders. The
+> backend and database stages below remain planned.
+
+## Stage 0 - Initialization (delivered)
 
 Delivered:
 
@@ -74,4 +79,4 @@ Exit criteria: profile updates persist and logout clears session state.
 1. One stage at a time; keep `main` runnable.
 2. Update documentation whenever the structure changes.
 3. Never commit `.env` files or credentials.
-4. Keep JavaScript only - no TypeScript.
+4. Keep the frontend in strict TypeScript; backend and build configuration stay JavaScript.

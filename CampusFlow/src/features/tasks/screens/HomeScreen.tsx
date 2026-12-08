@@ -59,7 +59,7 @@ export default function HomeScreen() {
               onPress={() => router.push(ROUTES.PROFILE)}
               style={({ pressed }) => [styles.avatarButton, pressed && styles.pressed]}
             >
-              <ProfileAvatar name={profile.fullName} size={48} />
+              <ProfileAvatar name={profile.fullName} uri={profile.avatarUri} size={48} />
             </Pressable>
           </View>
 

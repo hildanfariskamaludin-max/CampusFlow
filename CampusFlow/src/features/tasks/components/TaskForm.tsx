@@ -16,19 +16,20 @@ import radius from '../../../theme/radius';
 import shadows from '../../../theme/shadows';
 import spacing from '../../../theme/spacing';
 import typography from '../../../theme/typography';
-import type { Task, TaskInput } from '../../../types/models';
+import type { ReminderOption, Task, TaskInput } from '../../../types/models';
 import { parseTaskDate, toISODate, toTimeString } from '../../../utils/date';
 import { isRequired } from '../../../utils/formatters';
+import ReminderPicker from './ReminderPicker';
 
 type TaskFormProps = {
   initialValues?: Task;
   submitLabel?: string;
-  onSubmit: (values: TaskInput) => void;
+  onSubmit: (values: TaskInput) => void | Promise<void>;
 };
 
 /**
  * Shared form for Add Task and Edit Task so both screens stay identical.
- * Only the three product fields are collected: subject, date & time, notes.
+ * Collects the product fields plus an optional local notification reminder.
  */
 export default function TaskForm({
   initialValues,
@@ -40,21 +41,32 @@ export default function TaskForm({
   const [deadline, setDeadline] = useState(
     initialValues?.date ? parseTaskDate(initialValues.date, initialValues.time) : new Date()
   );
+  const [reminder, setReminder] = useState<ReminderOption>(
+    initialValues?.reminder ?? 'threeDays'
+  );
   const [errors, setErrors] = useState<{ subject?: string }>({});
+  const [submitting, setSubmitting] = useState(false);
 
-  const handleSubmit = () => {
+  const handleSubmit = async () => {
     if (!isRequired(subject)) {
       setErrors({ subject: 'Subject is required.' });
       return;
     }
 
     setErrors({});
-    onSubmit({
-      subject: subject.trim(),
-      date: toISODate(deadline),
-      time: toTimeString(deadline),
-      notes: notes.trim(),
-    });
+    setSubmitting(true);
+
+    try {
+      await onSubmit({
+        subject: subject.trim(),
+        date: toISODate(deadline),
+        time: toTimeString(deadline),
+        notes: notes.trim(),
+        reminder,
+      });
+    } finally {
+      setSubmitting(false);
+    }
   };
 
   return (
@@ -106,6 +118,10 @@ export default function TaskForm({
 
             <View style={styles.spacer} />
 
+            <ReminderPicker value={reminder} onChange={setReminder} />
+
+            <View style={styles.spacer} />
+
             <CustomInput
               label="Notes"
               value={notes}
@@ -118,12 +134,14 @@ export default function TaskForm({
           </View>
 
           <Text style={styles.hint}>
-            Subject, date, and time are required. Notes are optional.
+            Subject, date, and time are required. New tasks default to 3 days before;
+            choose No reminder to disable it.
           </Text>
 
           <PrimaryButton
             title={submitLabel}
             icon="checkmark-circle-outline"
+            loading={submitting}
             onPress={handleSubmit}
           />
         </View>

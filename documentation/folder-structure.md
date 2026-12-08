@@ -19,6 +19,12 @@ The backend and database are **siblings** of the mobile app, not children of it.
 
 ```
 CampusFlow/
+├── app/               # Expo Router file-based routes
+│   ├── _layout.tsx    # Redux provider, auth redirect, notification listener
+│   ├── (auth)/        # login, register
+│   ├── (tabs)/        # Home, Create Task, History
+│   ├── tasks/         # task detail and edit
+│   └── profile/       # profile, edit profile, change password
 ├── assets/
 │   ├── images/        # Splash and general images
 │   ├── icons/         # App icon, adaptive icon, favicon
@@ -27,43 +33,45 @@ CampusFlow/
 │   ├── components/
 │   │   ├── common/    # Shared presentational components
 │   │   ├── buttons/   # Button variants
-│   │   ├── inputs/    # Text input variants
-│   │   └── cards/     # Card variants
+│   │   ├── inputs/    # Text and date/time inputs
+│   │   └── cards/     # Task card
 │   ├── features/
 │   │   ├── auth/
 │   │   │   ├── screens/
 │   │   │   └── components/
 │   │   ├── tasks/
 │   │   │   ├── screens/
-│   │   │   ├── components/
+│   │   │   ├── components/   # TaskForm, ReminderPicker
 │   │   │   └── services/
 │   │   └── profile/
 │   │       ├── screens/
-│   │       └── components/
-│   ├── navigation/    # RootNavigator, AuthNavigator, MainNavigator
-│   ├── services/      # api.js + auth/task/profile services
+│   │       └── components/   # PhotoPickerDialog
+│   ├── services/      # API client + local notification service
 │   ├── store/         # Redux Toolkit store and slices
 │   ├── hooks/         # Reusable custom hooks
-│   ├── constants/     # App-wide constants
-│   ├── utils/         # Pure helper functions
-│   └── theme/         # colors.js, typography.js, spacing.js
-├── App.js             # Temporary entry screen
+│   ├── constants/     # Routes, demo data, reminder options
+│   ├── types/         # Shared domain models and icon names
+│   ├── utils/         # Date, reminder, formatting, validation helpers
+│   └── theme/         # Colors, typography, spacing, radius, shadows
 ├── app.json           # Expo configuration
-├── babel.config.js
-└── package.json
+├── tsconfig.json      # Strict TypeScript configuration
+├── package.json
+└── README.md
 ```
 
 Why each folder exists:
 
+- **app/** - Expo Router route files; each re-exports a screen from `src/features`.
 - **assets/** - static files bundled by Metro; grouped by type.
 - **components/** - design-system building blocks with no business logic.
 - **features/** - one folder per domain, colocated screens/components/services.
-- **navigation/** - all navigation containers in one place, easy to audit.
-- **services/** - the only place that knows about HTTP and endpoints.
-- **store/** - Redux Toolkit setup; `slices/` mirrors the feature domains.
-- **hooks/** - shared behaviour such as form helpers or keyboard handling.
-- **constants/** - route names, storage keys, config values.
-- **utils/** - formatting and validation helpers with no React dependency.
+- **services/** - HTTP endpoint maps and native notification scheduling.
+- **store/** - Redux Toolkit setup; `slices/` mirrors the feature domains, and
+  `taskPersistence.ts` saves tasks/reminder ids to AsyncStorage.
+- **hooks/** - shared behaviour such as status-bar styling and typed Redux hooks.
+- **constants/** - route names, demo data, and reminder options.
+- **types/** - domain models shared by screens, slices, and services.
+- **utils/** - formatting, validation, and date/reminder helpers with no React dependency.
 - **theme/** - single source of truth for visual tokens.
 
 ## backend

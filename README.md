@@ -50,6 +50,9 @@ environment files.
 - Expo Go
 - Expo Router (file-based routing)
 - Redux Toolkit + React Redux
+- `@react-native-async-storage/async-storage` (local task persistence)
+- `expo-image-picker` (camera/gallery profile photo)
+- `expo-notifications` (local task reminders)
 - Axios
 
 **Backend**
@@ -96,6 +99,19 @@ Then scan the QR code with Expo Go. Press `w` for web, `a` for Android.
 Run `npm run typecheck` inside `CampusFlow` to type-check the app with
 `tsc --noEmit`.
 
+## Local notifications
+
+Tasks can schedule a local reminder at the deadline, one hour before, one day
+before, or three days before. New tasks default to the **H-3 (three days before)**
+reminder; choose `No reminder` to disable it. Reminders are scheduled on the
+device with `expo-notifications`, are rescheduled when a task is edited, and are
+cancelled when a task is finished or deleted from History. Tapping a reminder
+opens the matching task detail.
+
+Local notifications work in Expo Go; remote push notifications do not. The
+optional web preview cannot schedule notifications, but the reminder control and
+saved preference remain visible for UI checks.
+
 ## Run the backend
 
 ```bash
@@ -136,8 +152,11 @@ never commit real secrets.
 
 - Frontend: all ten screens implemented in strict TypeScript with Expo Router,
   Redux Toolkit local state, and the shared blue-white theme. Login/registration/password
-  flows are UI previews only; no backend is connected. Expo Go is the primary
-  target; an optional browser preview is enabled for quick desktop checks.
+  flows are UI previews only; profile photos (camera/gallery + preview) are stored
+  locally and never uploaded; tasks and their reminder ids are saved locally with
+  AsyncStorage; task reminders are scheduled locally with `expo-notifications` and
+  cancelled when a task is finished or deleted; no backend is connected. Expo Go is
+  the primary target; an optional browser preview is enabled for quick desktop checks.
 - Backend: Express shell with empty routers; no endpoints or database calls.
 - Database: SQL files contain documentation comments only; nothing executed.
 

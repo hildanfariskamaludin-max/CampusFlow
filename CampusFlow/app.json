@@ -25,7 +25,15 @@
     "plugins": [
       "@react-native-community/datetimepicker",
       "expo-font",
-      "expo-router"
+      "expo-notifications",
+      "expo-router",
+      [
+        "expo-image-picker",
+        {
+          "photosPermission": "CampusFlow needs access to your photos to set a profile picture.",
+          "cameraPermission": "CampusFlow needs camera access to take a profile photo."
+        }
+      ]
     ]
   }
 }

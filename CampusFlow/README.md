@@ -36,7 +36,8 @@ npm run web
 Then open `http://localhost:8081`. The web build swaps the native date/time
 picker for the browser's HTML date/time input because
 `@react-native-community/datetimepicker` has no web implementation. The Expo Go
-build keeps using the native pickers.
+build keeps using the native pickers. The browser preview also cannot schedule
+local notifications; reminder scheduling is available in Expo Go/native builds.
 
 ## Routing
 
@@ -98,8 +99,21 @@ full-resolution files live in
 - Login accepts any valid email and a password of 6+ characters. It only opens a
   local session; no credentials are stored, verified, or sent anywhere.
 - Registration and password change are UI previews and do not persist data.
-- Tasks are seeded with three active demo items plus one finished item for the
-  History tab. Tasks stay in Redux memory and reset when the app reloads.
+- Profile photos can be taken with the camera (mobile) or chosen from the
+  gallery, previewed, and stored as a local URI in Redux. Nothing is uploaded;
+  the photo resets when the app reloads.
+- Task reminders use `expo-notifications` and are scheduled locally at the
+  deadline, one hour before, one day before, or three days before. New tasks
+  default to **H-3 (three days before)**; choose `No reminder` to disable it.
+  Editing a task reschedules its reminder; finishing a task or deleting it from
+  History cancels the pending notification. Tapping a reminder opens the task
+  detail. Local notifications work in Expo Go, while remote push notifications do
+  not. The web preview cannot schedule notifications. If permission is denied or
+  the reminder time is already in the past, the task is still saved without a
+  pending notification.
+- Tasks are saved locally with AsyncStorage and restored when the app launches.
+  On first launch, three active demo items plus one finished item seed the list.
+  Finishing, editing, and deleting update the saved copy.
 - The Axios instance in `src/services/api.ts` and the endpoint maps in the
   services are prepared for the backend stage but never called.
 
@@ -107,7 +121,7 @@ full-resolution files live in
 
 ```
 app/                # Expo Router routes (file-based)
-├── _layout.tsx     # Redux provider + auth redirect
+├── _layout.tsx     # Redux provider, auth redirect, notification listener
 ├── (auth)/         # login, register
 ├── (tabs)/         # index (Home), add (Create Task), history
 ├── tasks/          # [taskId], [taskId]/edit
@@ -116,12 +130,12 @@ app/                # Expo Router routes (file-based)
 src/
 ├── components/     # buttons, inputs, cards, shared components
 ├── features/       # auth, tasks, profile (screens + feature components)
-├── services/       # api + endpoint maps
-├── store/          # Redux Toolkit store and slices
-├── hooks/          # useStatusBar, Redux hooks
-├── constants/      # route paths + demo data
+├── services/       # api + endpoint maps + local notification service
+├── store/          # Redux Toolkit store, slices, AsyncStorage persistence
+├── hooks/          # status bar, Redux hooks, task persistence
+├── constants/      # route paths, demo data, reminder options
 ├── types/          # shared models + icon names
-├── utils/          # date/number/text helpers
+├── utils/          # date/number/text helpers + reminder date math
 └── theme/          # colors, typography, spacing, radius, shadows
 ```
 

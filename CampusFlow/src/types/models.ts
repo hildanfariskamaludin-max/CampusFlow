@@ -6,6 +6,8 @@
  */
 export type TaskStatus = 'active' | 'finished';
 
+export type ReminderOption = 'none' | 'deadline' | 'hour' | 'day' | 'threeDays';
+
 export type Task = {
   id: string;
   subject: string;
@@ -13,6 +15,8 @@ export type Task = {
   time: string;
   notes: string;
   status: TaskStatus;
+  reminder: ReminderOption;
+  reminderId?: string | null;
 };
 
 /** Values collected by the task form, before an id is assigned. */
@@ -21,10 +25,12 @@ export type TaskInput = {
   date: string;
   time: string;
   notes?: string;
+  reminder: ReminderOption;
 };
 
 export type Profile = {
   fullName: string;
   email: string;
   studentId: string;
+  avatarUri?: string | null;
 };

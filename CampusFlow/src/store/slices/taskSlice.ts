@@ -35,6 +35,8 @@ const taskSlice = createSlice({
           time: task.time,
           notes: task.notes || '',
           status: 'active' as const,
+          reminder: task.reminder,
+          reminderId: null,
         },
       }),
     },
@@ -53,15 +55,19 @@ const taskSlice = createSlice({
 
       const [task] = state.tasks.splice(index, 1);
       task.status = 'finished';
+      task.reminderId = null;
       state.tasks.unshift(task);
     },
     deleteTask: (state, action: PayloadAction<string>) => {
       state.tasks = state.tasks.filter((task) => task.id !== action.payload);
     },
+    hydrateTasks: (state, action: PayloadAction<Task[]>) => {
+      state.tasks = action.payload;
+    },
   },
 });
 
-export const { addTask, updateTask, finishTask, deleteTask } = taskSlice.actions;
+export const { addTask, updateTask, finishTask, deleteTask, hydrateTasks } = taskSlice.actions;
 
 export const selectActiveTasks = (state: RootState) =>
   state.tasks.tasks.filter((task) => task.status === 'active');

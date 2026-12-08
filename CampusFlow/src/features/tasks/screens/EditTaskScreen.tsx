@@ -4,6 +4,7 @@ import { StyleSheet, View } from 'react-native';
 import EmptyState from '../../../components/common/EmptyState';
 import ScreenHeader from '../../../components/common/ScreenHeader';
 import useStatusBar from '../../../hooks/useStatusBar';
+import { cancelTaskReminder, scheduleTaskReminder } from '../../../services/notificationService';
 import { useAppDispatch, useAppSelector } from '../../../store/hooks';
 import { selectTaskById, updateTask } from '../../../store/slices/taskSlice';
 import colors from '../../../theme/colors';
@@ -36,8 +37,15 @@ export default function EditTaskScreen() {
     );
   }
 
-  const handleSubmit = (values: TaskInput) => {
-    dispatch(updateTask({ id: task.id, ...values }));
+  const handleSubmit = async (values: TaskInput) => {
+    await cancelTaskReminder(task.reminderId);
+
+    const reminderId = await scheduleTaskReminder({
+      taskId: task.id,
+      ...values,
+    });
+
+    dispatch(updateTask({ id: task.id, ...values, reminderId }));
     router.back();
   };
 

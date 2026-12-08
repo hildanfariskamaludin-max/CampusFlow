@@ -12,7 +12,9 @@ root [`README.md`](../../README.md) and the app [`README.md`](../../CampusFlow/R
 - Fonts and screen transitions were allowed to settle before each capture
 
 The screenshots use the web build for automation, but the same screens and layout
-run in Expo Go on Android and iOS.
+run in Expo Go on Android and iOS. Local task notifications are scheduled in
+Expo Go; the web preview can display the reminder control but cannot fire a
+notification.
 
 ## Files
 
@@ -36,3 +38,8 @@ run in Expo Go on Android and iOS.
 3. Finishing a task from Task Detail moves it to History.
 4. History shows finished tasks and allows deleting them.
 5. Profile is opened from the avatar on Home (not from the bottom tabs).
+6. Edit Profile can take a photo or pick one from the gallery, preview it, and
+   save it as the local avatar.
+7. Create/Edit Task can set a local reminder at the deadline, one hour before,
+   one day before, or three days before. New tasks default to **H-3**; Task
+   Detail shows the selected reminder.

@@ -9,6 +9,7 @@ import ConfirmDialog from '../../../components/common/ConfirmDialog';
 import EmptyState from '../../../components/common/EmptyState';
 import ROUTES, { taskDetailPath } from '../../../constants/routes';
 import useStatusBar from '../../../hooks/useStatusBar';
+import { cancelTaskReminder } from '../../../services/notificationService';
 import { useAppDispatch, useAppSelector } from '../../../store/hooks';
 import { deleteTask, selectFinishedTasks } from '../../../store/slices/taskSlice';
 import colors from '../../../theme/colors';
@@ -24,9 +25,10 @@ export default function HistoryScreen() {
   const finishedTasks = useAppSelector(selectFinishedTasks);
   const [taskToDelete, setTaskToDelete] = useState<Task | null>(null);
 
-  const handleDelete = () => {
+  const handleDelete = async () => {
     if (!taskToDelete) return;
 
+    await cancelTaskReminder(taskToDelete.reminderId);
     dispatch(deleteTask(taskToDelete.id));
     setTaskToDelete(null);
   };

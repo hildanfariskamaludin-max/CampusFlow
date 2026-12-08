@@ -5,6 +5,12 @@ import { Provider } from 'react-redux';
 import { SafeAreaProvider } from 'react-native-safe-area-context';
 
 import ROUTES from '../src/constants/routes';
+import useTaskPersistence from '../src/hooks/useTaskPersistence';
+import {
+  configureNotifications,
+  listenForNotificationResponse,
+  takeInitialNotificationPath,
+} from '../src/services/notificationService';
 import store from '../src/store';
 import { useAppSelector } from '../src/store/hooks';
 import { selectIsAuthenticated } from '../src/store/slices/authSlice';
@@ -30,8 +36,30 @@ function useAuthRedirect() {
   }, [isAuthenticated, segments, router]);
 }
 
+function useNotificationObserver() {
+  const router = useRouter();
+  const isAuthenticated = useAppSelector(selectIsAuthenticated);
+
+  useEffect(() => {
+    void configureNotifications();
+
+    if (!isAuthenticated) return;
+
+    const initialPath = takeInitialNotificationPath();
+    if (initialPath) {
+      router.push(initialPath);
+    }
+
+    return listenForNotificationResponse((path) => {
+      router.push(path);
+    });
+  }, [isAuthenticated, router]);
+}
+
 function RootNavigation() {
+  useTaskPersistence();
   useAuthRedirect();
+  useNotificationObserver();
 
   return (
     <Stack

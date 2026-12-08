@@ -9,6 +9,7 @@ export const DEMO_PROFILE: Profile = {
   fullName: 'Aulia Rahma',
   email: 'aulia.rahma@student.umm.ac.id',
   studentId: '202310370311001',
+  avatarUri: null,
 };
 
 export const createDemoTasks = (): Task[] => {
@@ -23,6 +24,7 @@ export const createDemoTasks = (): Task[] => {
       notes:
         'Finish the CampusFlow frontend screens and test every navigation flow before submitting.',
       status: 'active',
+      reminder: 'none',
     },
     {
       id: 'demo-task-2',
@@ -31,6 +33,7 @@ export const createDemoTasks = (): Task[] => {
       time: '09:30',
       notes: 'Review normalization, joins, and transaction isolation levels.',
       status: 'active',
+      reminder: 'hour',
     },
     {
       id: 'demo-task-3',
@@ -39,6 +42,7 @@ export const createDemoTasks = (): Task[] => {
       time: '16:00',
       notes: 'Merge the requirements and design chapters, then send them to the supervisor.',
       status: 'active',
+      reminder: 'threeDays',
     },
     {
       id: 'demo-task-4',
@@ -47,6 +51,7 @@ export const createDemoTasks = (): Task[] => {
       time: '10:00',
       notes: 'Returned the database and software engineering books to the campus library.',
       status: 'finished',
+      reminder: 'none',
     },
   ];
 };

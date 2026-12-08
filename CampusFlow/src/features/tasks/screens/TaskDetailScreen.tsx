@@ -9,8 +9,10 @@ import ConfirmDialog from '../../../components/common/ConfirmDialog';
 import EmptyState from '../../../components/common/EmptyState';
 import ScreenHeader from '../../../components/common/ScreenHeader';
 import SectionTitle from '../../../components/common/SectionTitle';
+import { getReminderLabel } from '../../../constants/reminders';
 import ROUTES, { taskEditPath } from '../../../constants/routes';
 import useStatusBar from '../../../hooks/useStatusBar';
+import { cancelTaskReminder } from '../../../services/notificationService';
 import { useAppDispatch, useAppSelector } from '../../../store/hooks';
 import { deleteTask, finishTask, selectTaskById } from '../../../store/slices/taskSlice';
 import colors from '../../../theme/colors';
@@ -46,13 +48,15 @@ export default function TaskDetailScreen() {
     );
   }
 
-  const handleFinish = () => {
+  const handleFinish = async () => {
+    await cancelTaskReminder(task.reminderId);
     dispatch(finishTask(task.id));
     setDialog(null);
     router.replace(ROUTES.HISTORY);
   };
 
-  const handleDelete = () => {
+  const handleDelete = async () => {
+    await cancelTaskReminder(task.reminderId);
     dispatch(deleteTask(task.id));
     setDialog(null);
     router.back();
@@ -108,6 +112,18 @@ export default function TaskDetailScreen() {
                 </View>
               </View>
             </View>
+
+            {task.status === 'active' && task.reminder !== 'none' ? (
+              <View style={styles.reminderRow}>
+                <View style={styles.metaIcon}>
+                  <Ionicons name="notifications-outline" size={18} color={colors.secondary} />
+                </View>
+                <View style={styles.metaText}>
+                  <Text style={styles.metaLabel}>Reminder</Text>
+                  <Text style={styles.metaValue}>{getReminderLabel(task.reminder)}</Text>
+                </View>
+              </View>
+            ) : null}
           </View>
 
           <View style={styles.section}>
@@ -244,6 +260,11 @@ const styles = StyleSheet.create({
   },
   metaGrid: {
     flexDirection: 'row',
+  },
+  reminderRow: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    marginTop: spacing.lg,
   },
   metaBlock: {
     flex: 1,

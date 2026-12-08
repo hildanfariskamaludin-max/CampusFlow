@@ -62,7 +62,7 @@ export default function ProfileScreen() {
           </View>
 
           <View style={styles.avatarWrapper}>
-            <ProfileAvatar name={profile.fullName} size={92} />
+            <ProfileAvatar name={profile.fullName} uri={profile.avatarUri} size={92} />
             <View style={styles.avatarBadge}>
               <Ionicons name="school" size={13} color={colors.secondary} />
             </View>
