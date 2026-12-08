@@ -1,0 +1,12 @@
+-- Migration 001: create_users
+-- Status: placeholder - NOT executed yet.
+-- Run this migration only after the database stage is approved.
+--
+-- Intended table: users
+--   id          BIGINT UNSIGNED AUTO_INCREMENT PRIMARY KEY
+--   full_name   VARCHAR(120)  NOT NULL
+--   student_id  VARCHAR(30)   NOT NULL UNIQUE
+--   email       VARCHAR(160)  NOT NULL UNIQUE
+--   password    VARCHAR(255)  NOT NULL (hashed)
+--   created_at  TIMESTAMP     NOT NULL DEFAULT CURRENT_TIMESTAMP
+--   updated_at  TIMESTAMP     NOT NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP

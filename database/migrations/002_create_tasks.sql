@@ -1,0 +1,15 @@
+-- Migration 002: create_tasks
+-- Status: placeholder - NOT executed yet.
+-- Depends on: 001_create_users.sql
+--
+-- Intended table: tasks
+--   id          BIGINT UNSIGNED AUTO_INCREMENT PRIMARY KEY
+--   user_id     BIGINT UNSIGNED NOT NULL (FK -> users.id, ON DELETE CASCADE)
+--   subject     VARCHAR(160)  NOT NULL
+--   date        DATE          NOT NULL
+--   time        TIME          NULL
+--   notes       TEXT          NULL
+--   created_at  TIMESTAMP     NOT NULL DEFAULT CURRENT_TIMESTAMP
+--   updated_at  TIMESTAMP     NOT NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP
+--
+-- Relationship: one user has many tasks; each task belongs to one user.

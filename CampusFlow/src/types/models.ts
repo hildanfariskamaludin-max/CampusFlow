@@ -1,0 +1,30 @@
+/**
+ * Domain models shared across the app.
+ *
+ * A task stores its date as a local `YYYY-MM-DD` string and its time as
+ * `HH:mm`, which keeps Redux state serialisable and avoids timezone surprises.
+ */
+export type TaskStatus = 'active' | 'finished';
+
+export type Task = {
+  id: string;
+  subject: string;
+  date: string;
+  time: string;
+  notes: string;
+  status: TaskStatus;
+};
+
+/** Values collected by the task form, before an id is assigned. */
+export type TaskInput = {
+  subject: string;
+  date: string;
+  time: string;
+  notes?: string;
+};
+
+export type Profile = {
+  fullName: string;
+  email: string;
+  studentId: string;
+};

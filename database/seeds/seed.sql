@@ -1,0 +1,4 @@
+-- Seed data
+-- Status: placeholder - intentionally empty.
+-- No sample or test records are generated during project initialization.
+-- Seed data will be defined in a later stage.
