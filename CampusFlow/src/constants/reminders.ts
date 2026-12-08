@@ -5,13 +5,23 @@ export type ReminderConfig = {
   label: string;
 };
 
+const REMINDER_LABELS: Record<ReminderOption, string> = {
+  none: 'No reminder',
+  deadline: 'At deadline',
+  hour: '1 hour before',
+  day: '1 day before',
+  twoDays: '2 days before',
+  threeDays: '3 days before',
+};
+
+/** Options shown in the picker. `deadline` remains readable for legacy tasks. */
 export const REMINDER_OPTIONS: ReminderConfig[] = [
-  { value: 'none', label: 'No reminder' },
-  { value: 'deadline', label: 'At deadline' },
-  { value: 'hour', label: '1 hour before' },
-  { value: 'day', label: '1 day before' },
-  { value: 'threeDays', label: '3 days before' },
+  { value: 'none', label: REMINDER_LABELS.none },
+  { value: 'threeDays', label: REMINDER_LABELS.threeDays },
+  { value: 'twoDays', label: REMINDER_LABELS.twoDays },
+  { value: 'day', label: REMINDER_LABELS.day },
+  { value: 'hour', label: REMINDER_LABELS.hour },
 ];
 
 export const getReminderLabel = (reminder: ReminderOption): string =>
-  REMINDER_OPTIONS.find((option) => option.value === reminder)?.label ?? 'No reminder';
+  REMINDER_LABELS[reminder] ?? REMINDER_LABELS.none;

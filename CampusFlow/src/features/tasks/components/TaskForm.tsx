@@ -41,9 +41,10 @@ export default function TaskForm({
   const [deadline, setDeadline] = useState(
     initialValues?.date ? parseTaskDate(initialValues.date, initialValues.time) : new Date()
   );
-  const [reminder, setReminder] = useState<ReminderOption>(
-    initialValues?.reminder ?? 'threeDays'
-  );
+  const [reminder, setReminder] = useState<ReminderOption>(() => {
+    if (initialValues?.reminder === 'deadline') return 'twoDays';
+    return initialValues?.reminder ?? 'threeDays';
+  });
   const [errors, setErrors] = useState<{ subject?: string }>({});
   const [submitting, setSubmitting] = useState(false);
 

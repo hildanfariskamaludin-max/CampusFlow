@@ -4,7 +4,14 @@ import type { ReminderOption, Task } from '../types/models';
 
 const STORAGE_KEY = 'campusflow.tasks.v1';
 
-const REMINDER_OPTIONS: ReminderOption[] = ['none', 'deadline', 'hour', 'day', 'threeDays'];
+const REMINDER_OPTIONS: ReminderOption[] = [
+  'none',
+  'deadline',
+  'hour',
+  'day',
+  'twoDays',
+  'threeDays',
+];
 
 const isReminderOption = (value: unknown): value is ReminderOption =>
   REMINDER_OPTIONS.includes(value as ReminderOption);

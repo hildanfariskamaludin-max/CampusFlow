@@ -18,6 +18,8 @@ export const getReminderDate = (
     reminderDate.setHours(reminderDate.getHours() - 1);
   } else if (reminder === 'day') {
     reminderDate.setDate(reminderDate.getDate() - 1);
+  } else if (reminder === 'twoDays') {
+    reminderDate.setDate(reminderDate.getDate() - 2);
   } else if (reminder === 'threeDays') {
     reminderDate.setDate(reminderDate.getDate() - 3);
   }

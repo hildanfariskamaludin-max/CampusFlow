@@ -101,7 +101,9 @@ export async function scheduleTaskReminder({
         ? `${subject} is due in 1 hour at ${time}.`
         : reminder === 'day'
           ? `${subject} is due tomorrow at ${time}.`
-          : `${subject} is due in 3 days at ${time}.`;
+          : reminder === 'twoDays'
+            ? `${subject} is due in 2 days at ${time}.`
+            : `${subject} is due in 3 days at ${time}.`;
 
   return safely(
     () =>

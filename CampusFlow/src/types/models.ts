@@ -6,7 +6,17 @@
  */
 export type TaskStatus = 'active' | 'finished';
 
-export type ReminderOption = 'none' | 'deadline' | 'hour' | 'day' | 'threeDays';
+/**
+ * Reminder timing. `deadline` is kept for tasks saved before the option was
+ * replaced by `twoDays`; new tasks choose from the picker options only.
+ */
+export type ReminderOption =
+  | 'none'
+  | 'deadline'
+  | 'hour'
+  | 'day'
+  | 'twoDays'
+  | 'threeDays';
 
 export type Task = {
   id: string;

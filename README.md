@@ -101,12 +101,12 @@ Run `npm run typecheck` inside `CampusFlow` to type-check the app with
 
 ## Local notifications
 
-Tasks can schedule a local reminder at the deadline, one hour before, one day
-before, or three days before. New tasks default to the **H-3 (three days before)**
-reminder; choose `No reminder` to disable it. Reminders are scheduled on the
-device with `expo-notifications`, are rescheduled when a task is edited, and are
-cancelled when a task is finished or deleted from History. Tapping a reminder
-opens the matching task detail.
+Tasks can schedule a local reminder three days before, two days before, one day
+before, or one hour before the deadline. New tasks default to the **H-3 (three
+days before)** reminder; choose `No reminder` to disable it. Reminders are
+scheduled on the device with `expo-notifications`, are rescheduled when a task is
+edited, and are cancelled when a task is finished or deleted from History.
+Tapping a reminder opens the matching task detail.
 
 Local notifications work in Expo Go; remote push notifications do not. The
 optional web preview cannot schedule notifications, but the reminder control and

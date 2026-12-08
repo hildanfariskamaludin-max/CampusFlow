@@ -40,6 +40,6 @@ notification.
 5. Profile is opened from the avatar on Home (not from the bottom tabs).
 6. Edit Profile can take a photo or pick one from the gallery, preview it, and
    save it as the local avatar.
-7. Create/Edit Task can set a local reminder at the deadline, one hour before,
-   one day before, or three days before. New tasks default to **H-3**; Task
-   Detail shows the selected reminder.
+7. Create/Edit Task can set a local reminder three days before, two days before,
+   one day before, or one hour before the deadline. New tasks default to **H-3**;
+   Task Detail shows the selected reminder.

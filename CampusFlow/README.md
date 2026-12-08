@@ -102,15 +102,15 @@ full-resolution files live in
 - Profile photos can be taken with the camera (mobile) or chosen from the
   gallery, previewed, and stored as a local URI in Redux. Nothing is uploaded;
   the photo resets when the app reloads.
-- Task reminders use `expo-notifications` and are scheduled locally at the
-  deadline, one hour before, one day before, or three days before. New tasks
-  default to **H-3 (three days before)**; choose `No reminder` to disable it.
-  Editing a task reschedules its reminder; finishing a task or deleting it from
-  History cancels the pending notification. Tapping a reminder opens the task
-  detail. Local notifications work in Expo Go, while remote push notifications do
-  not. The web preview cannot schedule notifications. If permission is denied or
-  the reminder time is already in the past, the task is still saved without a
-  pending notification.
+- Task reminders use `expo-notifications` and are scheduled locally three days
+  before, two days before, one day before, or one hour before the deadline. New
+  tasks default to **H-3 (three days before)**; choose `No reminder` to disable
+  it. Editing a task reschedules its reminder; finishing a task or deleting it
+  from History cancels the pending notification. Tapping a reminder opens the
+  task detail. Local notifications work in Expo Go, while remote push
+  notifications do not. The web preview cannot schedule notifications. If
+  permission is denied or the reminder time is already in the past, the task is
+  still saved without a pending notification.
 - Tasks are saved locally with AsyncStorage and restored when the app launches.
   On first launch, three active demo items plus one finished item seed the list.
   Finishing, editing, and deleting update the saved copy.
