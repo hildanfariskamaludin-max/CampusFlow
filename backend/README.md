@@ -1,9 +1,8 @@
 # CampusFlow Backend
 
-REST API for the CampusFlow mobile application. Authentication and task
-endpoints plus the MySQL data layer are implemented. Profile and password
-endpoints are still placeholders for the next backend stage, and the frontend
-still runs on local demo data until API integration is done.
+REST API for the CampusFlow mobile application. Authentication, task, and
+profile endpoints plus the MySQL data layer are implemented. The frontend still
+runs on local demo data until API integration is done.
 
 ## Stack
 
@@ -20,16 +19,16 @@ still runs on local demo data until API integration is done.
 backend/
 ├── src/
 │   ├── config/         # environment.js, database.js (lazy MySQL pool)
-│   ├── controllers/    # authController.js, taskController.js; profile placeholders
+│   ├── controllers/    # authController.js, taskController.js, profileController.js
 │   ├── middleware/     # authMiddleware.js (JWT), errorMiddleware.js
-│   ├── models/         # User.js, Task.js (implemented); profile handled via User
-│   ├── routes/         # authRoutes.js, taskRoutes.js; profile router (empty)
-│   ├── services/       # authService.js, taskService.js; profile placeholders
-│   ├── validators/     # authValidator.js, taskValidator.js; profile placeholders
+│   ├── models/         # User.js, Task.js (implemented)
+│   ├── routes/         # authRoutes.js, taskRoutes.js, profileRoutes.js
+│   ├── services/       # authService.js, taskService.js, profileService.js
+│   ├── validators/     # authValidator.js, taskValidator.js, profileValidator.js
 │   ├── utils/          # AppError.js, token.js
 │   ├── app.js          # Express app, /api/health, route mounting
 │   └── server.js       # checks DB connection, starts HTTP listener
-├── tests/              # smoke, auth + task integration, validator unit tests
+├── tests/              # smoke, auth/task/profile integration, validator units
 ├── .env.example
 └── package.json
 ```
@@ -100,6 +99,9 @@ Base prefix: `/api`
 | PATCH  | `/tasks/:id`        | Bearer | Updates editable fields of an active owned task.           |
 | PATCH  | `/tasks/:id/finish` | Bearer | Marks an owned task as finished (idempotent).              |
 | DELETE | `/tasks/:id`        | Bearer | Deletes a finished owned task.                             |
+| GET    | `/profile`          | Bearer | Returns the authenticated user's profile.                  |
+| PATCH  | `/profile`          | Bearer | Updates the authenticated user's profile fields.           |
+| PATCH  | `/profile/password` | Bearer | Verifies the current password and sets a new one.          |
 
 ### POST `/api/auth/register`
 
@@ -259,6 +261,56 @@ returns `409` with `"Only finished tasks can be deleted"`. Response `200`:
 
 Malformed task ids return `400`; missing or foreign tasks return `404`.
 
+### Profile API
+
+All profile routes require `Authorization: Bearer <token>` and operate on the
+authenticated user only. `GET /api/profile` and `PATCH /api/profile` return the
+same user shape as the auth endpoints under `data.user`.
+
+#### PATCH `/api/profile`
+
+Partial update; send at least one of these fields:
+
+```json
+{
+  "fullName": "Aulia Rahma",
+  "email": "aulia@gmail.com",
+  "studentId": "2026101001",
+  "avatarUrl": "https://example.com/avatar.png"
+}
+```
+
+Rules:
+
+- `fullName` trimmed and whitespace-collapsed, required when sent, max 120
+  characters.
+- `email` trimmed, lowercased, valid email format, max 160 characters, unique
+  across users (`409` when taken).
+- `studentId` trimmed, max 30 characters, unique when not empty (`409` when
+  taken); send `null` or `""` to clear it.
+- `avatarUrl` trimmed, max 500 characters; send `null` or `""` to clear it. The
+  API stores the string; how the mobile app captures/uploads avatars is decided
+  during frontend integration.
+- Empty body or no recognised profile field returns `400`.
+
+#### PATCH `/api/profile/password`
+
+Body:
+
+```json
+{
+  "currentPassword": "secret123",
+  "newPassword": "newsecret123"
+}
+```
+
+- Current password is verified with bcrypt; a wrong current password returns
+  `400` with `"Current password is incorrect"` (deliberately not `401` so the app
+  does not treat it as an expired session).
+- New password is 6-72 characters and must differ from the current password.
+- Success returns `200` with `{ "success": true, "message": "Password updated successfully" }`.
+  Existing valid JWTs stay valid until they expire.
+
 ## Error format
 
 ```json
@@ -278,16 +330,18 @@ npm test
 Requires MySQL running and `backend/.env` configured. The suite covers the app
 smoke test, health check, register/login/me integration, duplicate and invalid
 input handling, JWT protection, auth validator units, task CRUD, status filter,
-finish/delete business rules, and per-user ownership isolation. Latest run:
-**16/16 passing**.
+finish/delete business rules, per-user ownership isolation, profile read/update,
+profile uniqueness validation, and password change. Latest run: **20/20
+passing**.
 
 ## Status
 
 - Delivered: database pool, `/api/health`, auth register/login/me, bcrypt
   hashing, JWT middleware and token verification, task CRUD scoped to the
-  signed-in user, finish/delete business rules, validators, and tests.
-- Planned: profile and password endpoints, avatar handling, frontend API
-  integration.
+  signed-in user, finish/delete business rules, profile read/update, password
+  change, validators, and tests.
+- Planned: frontend API integration for auth, tasks, and profile; avatar storage
+  approach for the mobile app.
 - The frontend still uses local demo data until the integration stages are done.
 
 ## Security notes

@@ -7,12 +7,12 @@ Platform course. Students sign in, record academic tasks (subject, date, time,
 notes, and reminder), finish tasks, review completed work in History, and manage
 a local profile.
 
-The current UAS build is a **frontend prototype with a backend auth and task
-API**. The Expo app runs in Expo Go and as an optional web preview, stores task
-data locally with AsyncStorage, and schedules local reminders with
-`expo-notifications`. The Express backend implements register/login/me and task
-CRUD endpoints with bcrypt hashing and JWT against a local MySQL 8 schema; profile
-endpoints and frontend API wiring remain planned.
+The current UAS build is a **frontend prototype with a complete backend API**.
+The Expo app runs in Expo Go and as an optional web preview, stores task data
+locally with AsyncStorage, and schedules local reminders with
+`expo-notifications`. The Express backend implements auth, task CRUD, and
+profile/password endpoints with bcrypt hashing and JWT against a local MySQL 8
+schema; frontend API wiring remains planned.
 
 ## 2. Scope of the current stage
 
@@ -28,8 +28,9 @@ Included and working locally:
 - Profile editing and camera/gallery avatar selection
 - Shared blue-white design system
 - Expo Go target and optional web preview
-- Backend auth API (`/api/auth/register`, `/api/auth/login`, `/api/auth/me`) and
-  task API (`/api/tasks`) with bcrypt password hashing, JWT middleware,
+- Backend auth API (`/api/auth/register`, `/api/auth/login`, `/api/auth/me`),
+  task API (`/api/tasks`), and profile API (`/api/profile`,
+  `/api/profile/password`) with bcrypt password hashing, JWT middleware,
   per-user ownership, validators, and `/api/health`
 - MySQL 8 schema and local database (`users`, `tasks`, indexes, foreign key)
 
@@ -40,8 +41,8 @@ Prototype limitations (intentional):
   persist accounts.
 - Profile edits, avatar, and the demo session reset when the app reloads. Only
   tasks are persisted on the device.
-- Profile API endpoints are not implemented yet; the backend auth and task APIs
-  are verified separately with tests.
+- The backend auth, task, and profile APIs are verified separately with tests;
+  the app does not consume them yet.
 - The web preview cannot schedule native notifications.
 
 ## 3. Architecture
@@ -55,9 +56,9 @@ Prototype limitations (intentional):
                | REST/JSON (planned for the app)
 +--------------v---------------+
 | backend (Express)            |  routes -> validators -> controllers
-| auth + health + tasks done   |  -> services -> models (profile pending)
+| auth + tasks + profile done  |  -> services -> models
 +--------------+---------------+
-               | mysql2 (connected for auth + tasks)
+               | mysql2 (connected for auth, tasks, profile)
 +--------------v---------------+
 | MySQL                        |  users, tasks (applied locally)
 +------------------------------+
@@ -67,7 +68,7 @@ The three parts are independent projects in one repository. Each has its own
 dependencies, scripts, and environment file. The frontend never touches MySQL
 directly; in the planned full integration it talks to the backend REST API. In
 this build the Axios client and endpoint maps are prepared but never called, and
-the auth/task APIs are exercised through backend tests and HTTP checks.
+the backend APIs are exercised through backend tests and HTTP checks.
 
 ### Frontend responsibilities
 
@@ -81,11 +82,11 @@ the auth/task APIs are exercised through backend tests and HTTP checks.
 
 - HTTP routing and request validation
 - Authentication and authorisation (register/login/me implemented; JWT protects
-  task routes and is ready for profile routes)
-- Business rules (task ownership, validation, finish/delete rules implemented;
-  profile validation is planned)
-- Persistence through the MySQL data layer (auth and task queries implemented;
-  profile queries planned)
+  task and profile routes)
+- Business rules (task ownership, validation, finish/delete rules, profile
+  uniqueness, and password change rules implemented)
+- Persistence through the MySQL data layer (auth, task, and profile queries
+  implemented)
 - Consistent JSON responses and error handling
 
 ### Database responsibilities
@@ -103,7 +104,7 @@ the auth/task APIs are exercised through backend tests and HTTP checks.
 | Frontend  | TypeScript 6 (strict), Expo Router, Redux Toolkit + React Redux   |
 | Frontend  | AsyncStorage, `expo-notifications`, `expo-image-picker`, Axios    |
 | Backend   | Node.js 18+, Express.js 5, JavaScript (ES modules), bcryptjs, JWT |
-| Database  | MySQL 8, `mysql2` (connected for auth/tasks; schema applied)      |
+| Database  | MySQL 8, `mysql2` (connected; schema applied locally)             |
 | Tooling   | npm, `tsc`, `expo-doctor`, Expo web/Android export                |
 
 ## 5. Design system
@@ -123,13 +124,13 @@ Purple and violet tones are intentionally excluded from the palette.
 - Frontend: ten screens implemented in strict TypeScript with Expo Router,
   Redux Toolkit local state, AsyncStorage task persistence, local reminders, and
   the shared blue-white theme. The app still uses local demo data.
-- Backend: Express API with `/api/health`, auth register/login/me, and task CRUD
-  endpoints scoped to the signed-in user, bcrypt hashing, JWT middleware,
-  validators, and tests. Profile routes are still placeholders.
+- Backend: Express API with `/api/health`, auth register/login/me, task CRUD
+  endpoints scoped to the signed-in user, and profile/password endpoints,
+  bcrypt hashing, JWT middleware, validators, and tests.
 - Database: MySQL 8 `campusflow` database applied locally with `users` and
   `tasks` tables, indexes, and foreign key from executable migrations.
 - Verification: frontend `npm run typecheck` passes, `npx expo-doctor` reports
-  20/20, and web/Android exports succeed; backend `npm test` passes 16/16 with
+  20/20, and web/Android exports succeed; backend `npm test` passes 20/20 with
   MySQL running. See [`testing-checklist.md`](testing-checklist.md) for automated
   and device checks.
 

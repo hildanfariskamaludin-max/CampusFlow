@@ -1,8 +1,8 @@
 # Development Roadmap
 
 > The UAS prototype started as a frontend local-state app. The MySQL schema and
-> backend authentication and task APIs are now implemented; the profile API and
-> frontend API wiring remain planned.
+> backend auth, task, and profile APIs are now implemented; frontend API wiring
+> remains planned.
 
 ## Stage 0 - Initialization (delivered)
 
@@ -87,10 +87,19 @@ Remaining (frontend):
 
 Exit criteria: a user can manage only their own tasks through the API.
 
-## Stage 6 - Profile API integration (planned)
+## Stage 6 - Profile API integration (in progress)
 
-- Backend: read/update profile endpoints, change password, and avatar handling
-- Frontend: connect `profileService` and persist profile data
+Delivered (backend):
+
+- Profile read/update and password change endpoints scoped to the signed-in user
+- Email/student-id uniqueness checks and profile/password validators
+- `avatarUrl` field support in the API
+- Integration tests for profile and password flows
+
+Remaining (frontend):
+
+- Connect `profileService` and persist profile data in the app
+- Avatar persistence approach (device-local vs backend upload) still to decide
 - Logout flow that clears the stored session
 
 Exit criteria: profile updates persist across devices and logout clears the session.
@@ -103,16 +112,16 @@ Completed:
 - `expo-doctor` 20/20
 - Web and Android export verification
 - Screenshots of all ten screens
-- Backend tests 16/16 (auth, tasks, validators, health, and smoke)
+- Backend tests 20/20 (auth, tasks, profile, validators, health, and smoke)
 - MySQL schema applied locally with a verified pool connection
 - Demo script (`documentation/demo-script.md`)
 
 Remaining:
 
 - Stage 4-6 frontend API integration (auth, tasks, profile)
-- Stage 6 profile/password backend endpoints and avatar handling
 - Manual Android/Expo Go test, including local notifications
-- Final report
+- Refreshed screenshots after integration
+- Final report and proposal PDF
 - Optional APK build with `eas.json`
 
 ## Working agreement
