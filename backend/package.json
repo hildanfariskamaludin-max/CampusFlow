@@ -2,7 +2,7 @@
   "name": "campusflow-backend",
   "version": "1.0.0",
   "private": true,
-  "description": "CampusFlow REST API - authentication stage",
+  "description": "CampusFlow REST API - auth and tasks stage",
   "main": "src/server.js",
   "type": "module",
   "scripts": {
