@@ -1,8 +1,8 @@
 # Development Roadmap
 
-> The UAS prototype delivers the frontend stages as a local-state app. Backend
-> and database integration remain planned and are documented in the proposal as
-> future work.
+> The UAS prototype started as a frontend local-state app. The MySQL schema and
+> backend authentication stage are now implemented; task/profile APIs and
+> frontend API wiring remain planned.
 
 ## Stage 0 - Initialization (delivered)
 
@@ -41,19 +41,31 @@ Exit criteria: visual language agreed and reusable components documented.
 Exit criteria: every planned route is reachable, the main task flow works
 locally, and the app runs in Expo Go.
 
-## Stage 3 - Database (planned)
+## Stage 3 - Database (delivered)
 
-- Create the `campusflow` database
-- Execute `001_create_users.sql` and `002_create_tasks.sql`
-- Verify constraints, indexes, and the users -> tasks relationship
-- Connect the pool in `backend/src/config/database.js`
+Delivered:
 
-Exit criteria: schema applied locally; connection verified with a read-only query.
+- Created the `campusflow` database locally on MySQL 8
+- Executed `001_create_users.sql` and `002_create_tasks.sql`
+- Verified `users`/`tasks` constraints, indexes, and the users -> tasks foreign key
+- Connected the `mysql2` pool in `backend/src/config/database.js` with a startup
+  connection check
 
-## Stage 4 - Authentication integration (planned)
+Exit criteria met: schema applied locally and connection verified by the startup
+check and `/api/health`.
 
-- Backend: register/login endpoints, password hashing, JWT middleware, validators
-- Frontend: replace the demo session with `authService` and token persistence
+## Stage 4 - Authentication integration (in progress)
+
+Delivered (backend):
+
+- Register, login, and me endpoints under `/api/auth`
+- `bcryptjs` password hashing, JWT sign/verify middleware, auth validators
+- Integration and validator tests (9 backend tests passing)
+- Gmail-only registration matching the frontend form
+
+Remaining (frontend):
+
+- Replace the demo session with `authService` and token persistence
 - Guarded navigation between auth and main route groups
 
 Exit criteria: a user can register, sign in, and stay signed in after restart.
@@ -82,11 +94,13 @@ Completed:
 - `expo-doctor` 20/20
 - Web and Android export verification
 - Screenshots of all ten screens
-- Backend smoke test
+- Backend tests 9/9 (auth integration, validators, health, and smoke)
+- MySQL schema applied locally with a verified pool connection
 - Demo script (`documentation/demo-script.md`)
 
 Remaining:
 
+- Stage 5-6: task/profile backend endpoints and frontend API integration
 - Manual Android/Expo Go test, including local notifications
 - Final report
 - Optional APK build with `eas.json`

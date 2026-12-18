@@ -18,10 +18,15 @@ primary target is Expo Go on Android; the web preview is a fallback.
   The notification should arrive around the time of the demo.
 - Web fallback: run `npm run web` and open `http://localhost:8081`. Reminders
   cannot fire in the browser.
+- Optional backend check: start MySQL and run the backend (`npm start` from
+  `backend/`), then open `http://localhost:5000/api/health`. The mobile demo still
+  uses local demo data because the app is not wired to the API yet.
 
 Known limitations to state honestly if asked: registration and Change Password
-are UI previews; profile edits, avatar, and the demo session reset on reload;
-tasks persist with AsyncStorage; backend and database are not connected.
+in the app remain UI previews; profile edits, avatar, and the demo session reset
+on reload; tasks persist with AsyncStorage. The backend now has a working
+Express + MySQL auth API (register/login/me) with tests, but the app is not
+connected to it and task/profile endpoints are still pending.
 
 ## Demo flow
 
@@ -51,8 +56,9 @@ tasks persist with AsyncStorage; backend and database are not connected.
   denied permissions without crashing.
 - **Demo data is messy:** finish or delete demo tasks first. The seeded demo
   tasks appear only on a first launch with no saved tasks.
-- **Backend question:** explain that the UAS prototype stores tasks locally and
-  that the Express/MySQL scaffolding is prepared for the next stage.
+- **Backend question:** explain that the app still stores tasks locally, while
+  the Express/MySQL backend already has a tested auth API; task/profile endpoints
+  and frontend wiring are the next backend stage.
 
 ## Closing talk track
 
@@ -60,17 +66,17 @@ tasks persist with AsyncStorage; backend and database are not connected.
   finish, review, delete, and manage a profile.
 - Reminders and avatar selection use native capabilities in Expo Go, while the
   web preview provides a safe visual fallback.
-- Automated checks pass: strict TypeScript, `expo-doctor` 20/20, and web/Android
-  exports.
-- Next steps: connect the REST API and MySQL database, replace the demo session
-  with real authentication, persist profile data, and optionally build an APK.
+- Automated checks pass: strict TypeScript, `expo-doctor` 20/20, web/Android
+  exports, and backend tests 9/9 with MySQL.
+- Next steps: finish task/profile endpoints, connect the app to the existing
+  Express + MySQL backend, persist profile data, and optionally build an APK.
 
 ## Quick Q&A
 
 | Question | Short answer |
 | --- | --- |
-| Why does any email/password work? | Login is a local demo session; real authentication belongs to the planned backend stage. |
+| Why does any email/password work? | The app still uses a local demo session. Backend register/login/me with bcrypt + JWT is implemented and tested; wiring it into the app is the next stage. |
 | Why do profile changes reset? | Only tasks are persisted with AsyncStorage right now. Profile, avatar, and session are in-memory Redux state. |
-| Why is there no backend? | The proposal scopes the UAS prototype to local storage; backend and database integration are future work. |
+| Is there a backend? | Yes: Express + MySQL with working `/api/health` and `/api/auth` endpoints plus 9 passing tests. Task/profile endpoints and frontend wiring are still planned. |
 | Why do notifications fail on web? | They use `expo-notifications`, which is a native capability; use Expo Go on Android for the reminder demo. |
 | Is there an APK? | Not yet; the primary target is Expo Go. An APK/EAS build is an optional next step. |

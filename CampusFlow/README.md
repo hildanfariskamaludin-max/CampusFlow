@@ -1,9 +1,10 @@
 # CampusFlow Mobile App
 
 Student task management app built with Expo / React Native and strict TypeScript.
-This package contains the frontend; the REST API in `../backend` is not connected
-yet. Tasks are persisted locally with AsyncStorage, while the demo session,
-profile, and avatar live in Redux memory.
+This package contains the frontend. The REST API in `../backend` now provides
+auth endpoints, but this app is not wired to it yet. Tasks are persisted locally
+with AsyncStorage, while the demo session, profile, and avatar live in Redux
+memory.
 
 ## Run with Expo Go
 

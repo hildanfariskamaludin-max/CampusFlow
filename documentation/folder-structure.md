@@ -80,27 +80,27 @@ Why each folder exists:
 ```
 backend/
 ├── src/
-│   ├── config/        # environment.js, database.js
-│   ├── controllers/   # auth, task, profile handlers
-│   ├── middleware/    # authMiddleware.js, errorMiddleware.js
-│   ├── models/        # User.js, Task.js
-│   ├── routes/        # auth, task, profile routers
-│   ├── services/      # business logic
-│   ├── validators/    # request validation rules
-│   ├── utils/         # shared helpers
-│   ├── app.js         # Express app assembly
-│   └── server.js      # HTTP listener
-├── tests/             # API and unit tests
+│   ├── config/        # environment.js, database.js (lazy MySQL pool)
+│   ├── controllers/   # authController.js; task/profile placeholders
+│   ├── middleware/    # authMiddleware.js (JWT), errorMiddleware.js
+│   ├── models/        # User.js (implemented); Task.js placeholder
+│   ├── routes/        # authRoutes.js; task/profile routers (empty)
+│   ├── services/      # authService.js; task/profile placeholders
+│   ├── validators/    # authValidator.js; task/profile placeholders
+│   ├── utils/         # AppError.js, token.js
+│   ├── app.js         # Express app, /api/health, route mounting
+│   └── server.js      # DB startup check + HTTP listener
+├── tests/             # smoke, auth integration, validator unit tests
 ├── .env.example
 ├── .gitignore
 ├── package.json
 └── README.md
 ```
 
-Request flow once implemented:
+Request flow (auth is implemented; task/profile follow the same path later):
 
 ```
-request -> routes -> validators -> middleware -> controllers -> services -> models -> MySQL
+request -> routes -> middleware/validators -> controllers -> services -> models -> MySQL
                 \-> errorMiddleware on failure
 ```
 
@@ -121,14 +121,14 @@ Why each folder exists:
 ```
 database/
 ├── migrations/        # 001_create_users.sql, 002_create_tasks.sql
-├── seeds/             # seed.sql (empty placeholder)
-├── schema/            # campusflow_schema.sql (design draft)
+├── seeds/             # seed.sql (empty by design)
+├── schema/            # campusflow_schema.sql (executable consolidated schema)
 └── README.md
 ```
 
-- **migrations/** - ordered, additive schema changes.
+- **migrations/** - ordered, additive schema changes; applied locally.
 - **seeds/** - optional development data; currently empty on purpose.
-- **schema/** - consolidated reference of the final schema.
+- **schema/** - executable consolidated reference of the current schema.
 
 ## documentation
 

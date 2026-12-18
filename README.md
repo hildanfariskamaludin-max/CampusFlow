@@ -2,7 +2,9 @@
 
 CampusFlow is a student academic task manager built as a mobile multi-platform
 project. The Expo React Native frontend is implemented in strict TypeScript with
-Expo Router and Redux Toolkit; the backend and database are still scaffolding.
+Expo Router and Redux Toolkit. The Express backend now provides database-backed
+authentication APIs; task/profile endpoints and frontend API wiring are the next
+stages.
 
 ## Application preview
 
@@ -59,7 +61,7 @@ environment files.
 
 - Node.js 18+
 - Express.js 5 (ES modules)
-- `mysql2`, `cors`, `dotenv`
+- `mysql2`, `bcryptjs`, `jsonwebtoken`, `cors`, `dotenv`
 - nodemon (development)
 
 **Database**
@@ -84,7 +86,7 @@ for the backend and build configuration.
 - Node.js 18 or newer (developed on Node 24)
 - npm 9 or newer
 - Expo Go on a phone (or an emulator)
-- MySQL 8 (only needed from the database stage)
+- MySQL 8 (needed for the backend API and backend tests)
 
 ## Run the frontend
 
@@ -114,6 +116,16 @@ saved preference remain visible for UI checks.
 
 ## Run the backend
 
+MySQL 8 must be running. From the repository root, create and migrate the
+database once:
+
+```bash
+mysql -u root -p < database/migrations/001_create_users.sql
+mysql -u root -p < database/migrations/002_create_tasks.sql
+```
+
+Then configure and start the API:
+
 ```bash
 cd backend
 npm install
@@ -122,11 +134,23 @@ copy .env.example .env    # Windows
 npm run dev               # or: npm start
 ```
 
-The API listens on `http://localhost:5000` by default. At this stage only the
-generic 404 handler answers; no endpoints exist yet.
+Fill `.env` with your local MySQL credentials and a long random `JWT_SECRET`
+(see [`backend/README.md`](backend/README.md) for details). The API listens on
+`http://localhost:5000` by default and checks the MySQL connection on startup.
+
+Available now:
+
+- `GET /api/health` - API and database health
+- `POST /api/auth/register` - register with full name, Gmail, and password
+- `POST /api/auth/login` - returns a JWT for valid credentials
+- `GET /api/auth/me` - returns the signed-in user with `Authorization: Bearer <token>`
+
+Task and profile routes are still placeholders, and the frontend still uses local
+demo data until the API integration stages are done. The frontend can keep
+running without the backend in the meantime.
 
 > On a physical device, `localhost` points to the phone. Use your computer's LAN
-> IP in `EXPO_PUBLIC_API_URL` once endpoints are implemented.
+> IP in `EXPO_PUBLIC_API_URL` when frontend API integration starts.
 
 ## Environment files
 
@@ -159,8 +183,15 @@ npx expo export --platform web
 npx expo export --platform android
 ```
 
-Latest results: typecheck passed, `expo-doctor` reports 20/20, and both exports
-succeeded. The manual Android/Expo Go checklist is in
+Run from `backend/` with MySQL running and `.env` configured:
+
+```bash
+npm test
+```
+
+Latest results: frontend typecheck passed, `expo-doctor` reports 20/20, and both
+exports succeeded; backend tests pass 9/9 (auth integration, validators, smoke,
+and health). The manual Android/Expo Go checklist is in
 [`documentation/testing-checklist.md`](documentation/testing-checklist.md).
 The final presentation walkthrough is in
 [`documentation/demo-script.md`](documentation/demo-script.md).
@@ -173,10 +204,15 @@ The final presentation walkthrough is in
   (camera/gallery + preview) are stored locally and never uploaded. Tasks and their
   reminder ids are saved with AsyncStorage; task reminders are scheduled locally
   with `expo-notifications` and cancelled when a task is finished or deleted.
-  Profile edits, avatar, and the demo session reset after an app reload. No backend
-  is connected. Expo Go is the primary target; an optional browser preview is
-  enabled for quick desktop checks.
-- Backend: Express shell with empty routers; no endpoints or database calls.
-- Database: SQL files contain documentation comments only; nothing executed.
+  Profile edits, avatar, and the demo session reset after an app reload. No API
+  calls are wired into the app yet. Expo Go is the primary target; an optional
+  browser preview is enabled for quick desktop checks.
+- Backend: Express API with working `/api/health` and `/api/auth/register`,
+  `/api/auth/login`, `/api/auth/me` endpoints, bcrypt password hashing, JWT
+  middleware, validators, and 9 passing tests. Task and profile routes are still
+  placeholders.
+- Database: MySQL 8 schema applied locally (`users`, `tasks`, indexes, and
+  foreign key) through executable migrations and a consolidated schema file.
+- Next stages: task CRUD API, profile/password API, then frontend integration.
 
 See `documentation/development-roadmap.md` for the planned stages.
