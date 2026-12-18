@@ -33,4 +33,41 @@ export async function findUserById(id) {
   return rows[0] || null;
 }
 
-export default { TABLE_NAME, createUser, findUserByEmail, findUserById };
+export async function findUserByStudentId(studentId) {
+  const [rows] = await getPool().execute(
+    `SELECT ${USER_COLUMNS} FROM ${TABLE_NAME} WHERE student_id = ? LIMIT 1`,
+    [studentId]
+  );
+
+  return rows[0] || null;
+}
+
+export async function updateUserById(id, { fullName, email, studentId, avatarUrl }) {
+  await getPool().execute(
+    `UPDATE ${TABLE_NAME}
+        SET full_name = ?, email = ?, student_id = ?, avatar_url = ?
+      WHERE id = ?`,
+    [fullName, email, studentId, avatarUrl, id]
+  );
+
+  return findUserById(id);
+}
+
+export async function updateUserPasswordById(id, passwordHash) {
+  const [result] = await getPool().execute(
+    `UPDATE ${TABLE_NAME} SET password = ? WHERE id = ?`,
+    [passwordHash, id]
+  );
+
+  return result.affectedRows > 0;
+}
+
+export default {
+  TABLE_NAME,
+  createUser,
+  findUserByEmail,
+  findUserById,
+  findUserByStudentId,
+  updateUserById,
+  updateUserPasswordById,
+};

@@ -10,7 +10,7 @@ import taskRoutes from './routes/taskRoutes.js';
 
 /**
  * Express application configuration.
- * Auth and task routes are implemented; profile routes are added in a later stage.
+ * Auth, task, and profile routes are implemented.
  */
 const app = express();
 
