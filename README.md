@@ -3,8 +3,8 @@
 CampusFlow is a student academic task manager built as a mobile multi-platform
 project. The Expo React Native frontend is implemented in strict TypeScript with
 Expo Router and Redux Toolkit. The Express backend now provides database-backed
-authentication APIs; task/profile endpoints and frontend API wiring are the next
-stages.
+authentication and task APIs; profile endpoints and frontend API wiring are the
+next stages.
 
 ## Application preview
 
@@ -144,10 +144,12 @@ Available now:
 - `POST /api/auth/register` - register with full name, Gmail, and password
 - `POST /api/auth/login` - returns a JWT for valid credentials
 - `GET /api/auth/me` - returns the signed-in user with `Authorization: Bearer <token>`
+- `GET /api/tasks`, `POST /api/tasks`, `GET/PATCH/DELETE /api/tasks/:id`, and
+  `PATCH /api/tasks/:id/finish` - task CRUD scoped to the signed-in user
 
-Task and profile routes are still placeholders, and the frontend still uses local
-demo data until the API integration stages are done. The frontend can keep
-running without the backend in the meantime.
+Profile routes are still placeholders, and the frontend still uses local demo
+data until the API integration stages are done. The frontend can keep running
+without the backend in the meantime.
 
 > On a physical device, `localhost` points to the phone. Use your computer's LAN
 > IP in `EXPO_PUBLIC_API_URL` when frontend API integration starts.
@@ -190,8 +192,8 @@ npm test
 ```
 
 Latest results: frontend typecheck passed, `expo-doctor` reports 20/20, and both
-exports succeeded; backend tests pass 9/9 (auth integration, validators, smoke,
-and health). The manual Android/Expo Go checklist is in
+exports succeeded; backend tests pass 16/16 (auth, tasks, validators, health, and
+smoke). The manual Android/Expo Go checklist is in
 [`documentation/testing-checklist.md`](documentation/testing-checklist.md).
 The final presentation walkthrough is in
 [`documentation/demo-script.md`](documentation/demo-script.md).
@@ -207,12 +209,13 @@ The final presentation walkthrough is in
   Profile edits, avatar, and the demo session reset after an app reload. No API
   calls are wired into the app yet. Expo Go is the primary target; an optional
   browser preview is enabled for quick desktop checks.
-- Backend: Express API with working `/api/health` and `/api/auth/register`,
-  `/api/auth/login`, `/api/auth/me` endpoints, bcrypt password hashing, JWT
-  middleware, validators, and 9 passing tests. Task and profile routes are still
-  placeholders.
+- Backend: Express API with working `/api/health`, auth endpoints, and task CRUD
+  endpoints (`/api/tasks`), bcrypt password hashing, JWT middleware, per-user
+  task ownership, finish/delete business rules, validators, and 16 passing tests.
+  Profile routes are still placeholders.
 - Database: MySQL 8 schema applied locally (`users`, `tasks`, indexes, and
   foreign key) through executable migrations and a consolidated schema file.
-- Next stages: task CRUD API, profile/password API, then frontend integration.
+- Next stages: profile/password API, then frontend integration for auth, tasks,
+  and profile.
 
 See `documentation/development-roadmap.md` for the planned stages.

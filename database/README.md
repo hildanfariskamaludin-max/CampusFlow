@@ -61,8 +61,8 @@ update.
 users (1) ───< tasks (many)
 ```
 
-Every task belongs to exactly one user. A user can only see and manage their own
-tasks once the task API is implemented.
+Every task belongs to exactly one user. The task API scopes every query to the
+authenticated user, so a user cannot see or manage another user's tasks.
 
 ## Setup
 

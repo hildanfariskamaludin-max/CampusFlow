@@ -1,7 +1,7 @@
 # Development Roadmap
 
 > The UAS prototype started as a frontend local-state app. The MySQL schema and
-> backend authentication stage are now implemented; task/profile APIs and
+> backend authentication and task APIs are now implemented; the profile API and
 > frontend API wiring remain planned.
 
 ## Stage 0 - Initialization (delivered)
@@ -60,7 +60,7 @@ Delivered (backend):
 
 - Register, login, and me endpoints under `/api/auth`
 - `bcryptjs` password hashing, JWT sign/verify middleware, auth validators
-- Integration and validator tests (9 backend tests passing)
+- Integration and validator tests (included in the passing backend suite)
 - Gmail-only registration matching the frontend form
 
 Remaining (frontend):
@@ -70,17 +70,26 @@ Remaining (frontend):
 
 Exit criteria: a user can register, sign in, and stay signed in after restart.
 
-## Stage 5 - Task API integration (planned)
+## Stage 5 - Task API integration (in progress)
 
-- Backend: CRUD endpoints scoped to the authenticated user
-- Frontend: replace local task state with `taskService` calls
+Delivered (backend):
+
+- Task CRUD routes, controller, service, model, and validators
+- Per-user ownership scoping and `?status=active|finished` filtering
+- Finish endpoint (idempotent), active-only editing, finished-only deletion
+- Integration tests for CRUD, validation, business rules, and user isolation
+
+Remaining (frontend):
+
+- Replace local task state with `taskService` API calls
 - Loading, empty, and error states
+- Keep local notification ids device-side while tasks live in MySQL
 
 Exit criteria: a user can manage only their own tasks through the API.
 
 ## Stage 6 - Profile API integration (planned)
 
-- Backend: read/update profile endpoints and avatar upload
+- Backend: read/update profile endpoints, change password, and avatar handling
 - Frontend: connect `profileService` and persist profile data
 - Logout flow that clears the stored session
 
@@ -94,13 +103,14 @@ Completed:
 - `expo-doctor` 20/20
 - Web and Android export verification
 - Screenshots of all ten screens
-- Backend tests 9/9 (auth integration, validators, health, and smoke)
+- Backend tests 16/16 (auth, tasks, validators, health, and smoke)
 - MySQL schema applied locally with a verified pool connection
 - Demo script (`documentation/demo-script.md`)
 
 Remaining:
 
-- Stage 5-6: task/profile backend endpoints and frontend API integration
+- Stage 4-6 frontend API integration (auth, tasks, profile)
+- Stage 6 profile/password backend endpoints and avatar handling
 - Manual Android/Expo Go test, including local notifications
 - Final report
 - Optional APK build with `eas.json`

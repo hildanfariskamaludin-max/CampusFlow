@@ -17,7 +17,7 @@ Run the frontend commands from `CampusFlow/` and the backend command from
 | Web bundle | `npx expo export --platform web` | PASS |
 | Android bundle | `npx expo export --platform android` | PASS |
 | Expo configuration | `npx expo config --type public` | PASS |
-| Backend tests (auth, validators, health, smoke) | `npm test` | PASS - 9/9 |
+| Backend tests (auth, tasks, validators, health, smoke) | `npm test` | PASS - 16/16 |
 
 Notes:
 
@@ -25,9 +25,10 @@ Notes:
   build output outside the repository.
 - Backend tests require MySQL running and `backend/.env` configured. They verify
   the Express smoke test, health check, register/login/me against MySQL, duplicate
-  and invalid input handling, JWT protection, and validator rules.
-- The frontend has not been wired to the backend auth API yet; frontend manual
-  checks still exercise the local demo session.
+  and invalid input handling, JWT protection, validator rules, task CRUD, status
+  filtering, finish/delete rules, and per-user task isolation.
+- The frontend has not been wired to the backend API yet; frontend manual checks
+  still exercise the local demo session.
 
 ## 2. Manual checks on Android with Expo Go (pending)
 
@@ -64,8 +65,9 @@ Expo Go. Mark each item when it passes.
 - Registration and Change Password are UI previews and do not persist data.
 - Profile edits, avatar, and the demo session reset after an app reload; only
   tasks are persisted with AsyncStorage.
-- Backend auth and the local MySQL schema are implemented and tested, but the
-  frontend does not call the API yet; task/profile endpoints are still pending.
+- Backend auth and task APIs plus the local MySQL schema are implemented and
+  tested, but the frontend does not call the API yet; profile/password endpoints
+  are still pending.
 - The web preview cannot schedule native notifications.
 - There is no APK yet; the primary target is Expo Go.
 

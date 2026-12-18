@@ -24,9 +24,9 @@ primary target is Expo Go on Android; the web preview is a fallback.
 
 Known limitations to state honestly if asked: registration and Change Password
 in the app remain UI previews; profile edits, avatar, and the demo session reset
-on reload; tasks persist with AsyncStorage. The backend now has a working
-Express + MySQL auth API (register/login/me) with tests, but the app is not
-connected to it and task/profile endpoints are still pending.
+on reload; tasks persist with AsyncStorage. The backend now has working
+Express + MySQL auth and task APIs with 16 tests, but the app is not connected
+to it and profile endpoints are still pending.
 
 ## Demo flow
 
@@ -57,8 +57,8 @@ connected to it and task/profile endpoints are still pending.
 - **Demo data is messy:** finish or delete demo tasks first. The seeded demo
   tasks appear only on a first launch with no saved tasks.
 - **Backend question:** explain that the app still stores tasks locally, while
-  the Express/MySQL backend already has a tested auth API; task/profile endpoints
-  and frontend wiring are the next backend stage.
+  the Express/MySQL backend already has tested auth and task APIs; profile
+  endpoints and frontend wiring are the next backend stage.
 
 ## Closing talk track
 
@@ -67,9 +67,9 @@ connected to it and task/profile endpoints are still pending.
 - Reminders and avatar selection use native capabilities in Expo Go, while the
   web preview provides a safe visual fallback.
 - Automated checks pass: strict TypeScript, `expo-doctor` 20/20, web/Android
-  exports, and backend tests 9/9 with MySQL.
-- Next steps: finish task/profile endpoints, connect the app to the existing
-  Express + MySQL backend, persist profile data, and optionally build an APK.
+  exports, and backend tests 16/16 with MySQL.
+- Next steps: finish profile endpoints, connect the app to the existing Express
+  + MySQL backend, persist profile data, and optionally build an APK.
 
 ## Quick Q&A
 
@@ -77,6 +77,6 @@ connected to it and task/profile endpoints are still pending.
 | --- | --- |
 | Why does any email/password work? | The app still uses a local demo session. Backend register/login/me with bcrypt + JWT is implemented and tested; wiring it into the app is the next stage. |
 | Why do profile changes reset? | Only tasks are persisted with AsyncStorage right now. Profile, avatar, and session are in-memory Redux state. |
-| Is there a backend? | Yes: Express + MySQL with working `/api/health` and `/api/auth` endpoints plus 9 passing tests. Task/profile endpoints and frontend wiring are still planned. |
+| Is there a backend? | Yes: Express + MySQL with `/api/health`, `/api/auth`, and `/api/tasks` endpoints plus 16 passing tests. Profile endpoints and frontend wiring are still planned. |
 | Why do notifications fail on web? | They use `expo-notifications`, which is a native capability; use Expo Go on Android for the reminder demo. |
 | Is there an APK? | Not yet; the primary target is Expo Go. An APK/EAS build is an optional next step. |

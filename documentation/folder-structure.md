@@ -81,23 +81,23 @@ Why each folder exists:
 backend/
 ├── src/
 │   ├── config/        # environment.js, database.js (lazy MySQL pool)
-│   ├── controllers/   # authController.js; task/profile placeholders
+│   ├── controllers/   # authController.js, taskController.js; profile placeholders
 │   ├── middleware/    # authMiddleware.js (JWT), errorMiddleware.js
-│   ├── models/        # User.js (implemented); Task.js placeholder
-│   ├── routes/        # authRoutes.js; task/profile routers (empty)
-│   ├── services/      # authService.js; task/profile placeholders
-│   ├── validators/    # authValidator.js; task/profile placeholders
+│   ├── models/        # User.js, Task.js (implemented)
+│   ├── routes/        # authRoutes.js, taskRoutes.js; profile router (empty)
+│   ├── services/      # authService.js, taskService.js; profile placeholders
+│   ├── validators/    # authValidator.js, taskValidator.js; profile placeholders
 │   ├── utils/         # AppError.js, token.js
 │   ├── app.js         # Express app, /api/health, route mounting
 │   └── server.js      # DB startup check + HTTP listener
-├── tests/             # smoke, auth integration, validator unit tests
+├── tests/             # smoke, auth/task integration, validator unit tests
 ├── .env.example
 ├── .gitignore
 ├── package.json
 └── README.md
 ```
 
-Request flow (auth is implemented; task/profile follow the same path later):
+Request flow (auth and tasks are implemented; profile follows the same path later):
 
 ```
 request -> routes -> middleware/validators -> controllers -> services -> models -> MySQL

@@ -1,9 +1,9 @@
 # CampusFlow Backend
 
-REST API for the CampusFlow mobile application. Authentication endpoints and the
-MySQL data layer are implemented. Task and profile endpoints are still
-placeholders for the next backend stages, and the frontend still runs on local
-demo data until API integration is done.
+REST API for the CampusFlow mobile application. Authentication and task
+endpoints plus the MySQL data layer are implemented. Profile and password
+endpoints are still placeholders for the next backend stage, and the frontend
+still runs on local demo data until API integration is done.
 
 ## Stack
 
@@ -20,16 +20,16 @@ demo data until API integration is done.
 backend/
 ├── src/
 │   ├── config/         # environment.js, database.js (lazy MySQL pool)
-│   ├── controllers/    # authController.js; task/profile placeholders
+│   ├── controllers/    # authController.js, taskController.js; profile placeholders
 │   ├── middleware/     # authMiddleware.js (JWT), errorMiddleware.js
-│   ├── models/         # User.js (implemented); Task.js placeholder
-│   ├── routes/         # authRoutes.js; task/profile routers (empty)
-│   ├── services/       # authService.js; task/profile placeholders
-│   ├── validators/     # authValidator.js; task/profile placeholders
+│   ├── models/         # User.js, Task.js (implemented); profile handled via User
+│   ├── routes/         # authRoutes.js, taskRoutes.js; profile router (empty)
+│   ├── services/       # authService.js, taskService.js; profile placeholders
+│   ├── validators/     # authValidator.js, taskValidator.js; profile placeholders
 │   ├── utils/          # AppError.js, token.js
 │   ├── app.js          # Express app, /api/health, route mounting
 │   └── server.js       # checks DB connection, starts HTTP listener
-├── tests/              # app smoke, auth integration, validator unit tests
+├── tests/              # smoke, auth + task integration, validator unit tests
 ├── .env.example
 └── package.json
 ```
@@ -88,12 +88,18 @@ backend/
 
 Base prefix: `/api`
 
-| Method | Path             | Auth   | Description                                      |
-| ------ | ---------------- | ------ | ------------------------------------------------ |
-| GET    | `/health`        | Public | Confirms the API is running and MySQL responds.  |
-| POST   | `/auth/register` | Public | Creates an account and returns a user + JWT.     |
-| POST   | `/auth/login`    | Public | Verifies credentials and returns a user + JWT.   |
-| GET    | `/auth/me`       | Bearer | Returns the authenticated user's profile.        |
+| Method | Path                | Auth   | Description                                                |
+| ------ | ------------------- | ------ | ---------------------------------------------------------- |
+| GET    | `/health`           | Public | Confirms the API is running and MySQL responds.            |
+| POST   | `/auth/register`    | Public | Creates an account and returns a user + JWT.               |
+| POST   | `/auth/login`       | Public | Verifies credentials and returns a user + JWT.             |
+| GET    | `/auth/me`          | Bearer | Returns the authenticated user.                            |
+| GET    | `/tasks`            | Bearer | Lists the signed-in user's tasks; optional `?status=` filter. |
+| POST   | `/tasks`            | Bearer | Creates an active task for the signed-in user.             |
+| GET    | `/tasks/:id`        | Bearer | Returns one task owned by the signed-in user.              |
+| PATCH  | `/tasks/:id`        | Bearer | Updates editable fields of an active owned task.           |
+| PATCH  | `/tasks/:id/finish` | Bearer | Marks an owned task as finished (idempotent).              |
+| DELETE | `/tasks/:id`        | Bearer | Deletes a finished owned task.                             |
 
 ### POST `/api/auth/register`
 
@@ -173,6 +179,86 @@ Response `200`:
 
 If MySQL is unreachable the route fails with the standard error response.
 
+### Tasks API
+
+Every task route requires `Authorization: Bearer <token>`. Queries are scoped to
+the authenticated user's `user_id`, so another user's task returns `404` instead
+of revealing that it exists.
+
+Task response shape:
+
+```json
+{
+  "success": true,
+  "data": {
+    "task": {
+      "id": "1",
+      "subject": "Mobile Multi Platform",
+      "date": "2026-12-25",
+      "time": "09:30",
+      "notes": "Bring the draft",
+      "status": "active",
+      "reminder": "twoDays",
+      "createdAt": "2026-12-18 14:30:00",
+      "updatedAt": "2026-12-18 14:30:00"
+    }
+  }
+}
+```
+
+#### GET `/api/tasks`
+
+Returns the signed-in user's tasks ordered by date, time, then id ascending.
+Optional query: `?status=active` or `?status=finished`. Any other status value is
+`400`. Response: `data.tasks` array.
+
+#### POST `/api/tasks`
+
+Body:
+
+```json
+{
+  "subject": "Mobile Multi Platform",
+  "date": "2026-12-25",
+  "time": "09:30",
+  "notes": "Bring the draft",
+  "reminder": "twoDays"
+}
+```
+
+Rules:
+
+- `subject` required, trimmed, max 160 characters.
+- `date` required, `YYYY-MM-DD`, must be a real calendar date.
+- `time` required, `HH:mm` 24-hour format.
+- `notes` optional text, max 5000 characters, defaults to `""`.
+- `reminder` optional; one of `none`, `deadline`, `hour`, `day`, `twoDays`,
+  `threeDays`; defaults to `threeDays`. `deadline` is kept for frontend
+  compatibility with older saved tasks.
+- New tasks always start with `status: "active"`.
+
+Response: `201` with `data.task`.
+
+#### PATCH `/api/tasks/:id`
+
+Partial update for `subject`, `date`, `time`, `notes`, or `reminder`; omitted
+fields keep their current values. At least one editable field is required.
+Status changes are not accepted here; use the finish endpoint. Finished tasks
+cannot be edited (`409`).
+
+#### PATCH `/api/tasks/:id/finish`
+
+Marks an owned task as `finished`. Calling it again for an already finished task
+returns the task unchanged (`200`), so retries are safe. Response: `data.task`.
+
+#### DELETE `/api/tasks/:id`
+
+Deletes an owned task only when its status is `finished`. Deleting an active task
+returns `409` with `"Only finished tasks can be deleted"`. Response `200`:
+`{ "success": true, "message": "Task deleted successfully" }`.
+
+Malformed task ids return `400`; missing or foreign tasks return `404`.
+
 ## Error format
 
 ```json
@@ -191,15 +277,17 @@ npm test
 
 Requires MySQL running and `backend/.env` configured. The suite covers the app
 smoke test, health check, register/login/me integration, duplicate and invalid
-input handling, JWT protection, and validator unit tests. Latest run: **9/9
-passing**.
+input handling, JWT protection, auth validator units, task CRUD, status filter,
+finish/delete business rules, and per-user ownership isolation. Latest run:
+**16/16 passing**.
 
 ## Status
 
 - Delivered: database pool, `/api/health`, auth register/login/me, bcrypt
-  hashing, JWT middleware and token verification, auth validators, tests.
-- Planned: task CRUD endpoints scoped to the signed-in user, profile and
-  password endpoints, avatar handling, frontend API integration.
+  hashing, JWT middleware and token verification, task CRUD scoped to the
+  signed-in user, finish/delete business rules, validators, and tests.
+- Planned: profile and password endpoints, avatar handling, frontend API
+  integration.
 - The frontend still uses local demo data until the integration stages are done.
 
 ## Security notes
