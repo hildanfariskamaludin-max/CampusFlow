@@ -2,7 +2,7 @@
   "name": "campusflow-backend",
   "version": "1.0.0",
   "private": true,
-  "description": "CampusFlow REST API - project scaffolding",
+  "description": "CampusFlow REST API - authentication stage",
   "main": "src/server.js",
   "type": "module",
   "scripts": {
@@ -20,9 +20,11 @@
     "node": ">=18.0.0"
   },
   "dependencies": {
+    "bcryptjs": "^3.0.3",
     "cors": "^2.8.5",
     "dotenv": "^17.2.3",
     "express": "^5.2.1",
+    "jsonwebtoken": "^9.0.3",
     "mysql2": "^3.15.3"
   },
   "devDependencies": {

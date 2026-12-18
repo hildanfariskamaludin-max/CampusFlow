@@ -5,9 +5,7 @@ import environment from './environment.js';
 /**
  * MySQL connection pool factory.
  *
- * The pool is created lazily and is NOT used anywhere yet, so no database
- * connection is opened while the project is being scaffolded.
- * Connection handling will be implemented in a later stage.
+ * The pool is created lazily the first time getPool() is called.
  */
 let pool = null;
 
@@ -22,10 +20,29 @@ export function getPool() {
       waitForConnections: true,
       connectionLimit: 10,
       queueLimit: 0,
+      charset: 'utf8mb4',
+      dateStrings: true,
     });
   }
 
   return pool;
+}
+
+export async function checkDatabaseConnection() {
+  const connection = await getPool().getConnection();
+
+  try {
+    await connection.query('SELECT 1');
+  } finally {
+    connection.release();
+  }
+}
+
+export async function closePool() {
+  if (!pool) return;
+
+  await pool.end();
+  pool = null;
 }
 
 export default getPool;

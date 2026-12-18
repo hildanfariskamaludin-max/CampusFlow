@@ -1,10 +1,16 @@
+import path from 'node:path';
+import { fileURLToPath } from 'node:url';
+
 import dotenv from 'dotenv';
 
-dotenv.config({ quiet: true });
+const currentDir = path.dirname(fileURLToPath(import.meta.url));
+const envPath = path.resolve(currentDir, '../../.env');
+
+dotenv.config({ path: envPath, quiet: true });
 
 /**
  * Centralised environment configuration.
- * Only placeholders and safe defaults are defined at this stage.
+ * Values come from backend/.env; process environment variables take precedence.
  */
 const environment = {
   nodeEnv: process.env.NODE_ENV || 'development',

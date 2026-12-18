@@ -1,4 +1,3 @@
 -- Seed data
--- Status: placeholder - intentionally empty.
--- No sample or test records are generated during project initialization.
--- Seed data will be defined in a later stage.
+-- Intentionally empty: accounts are created through POST /api/auth/register
+-- and tasks through the task API. No production credentials are seeded.
