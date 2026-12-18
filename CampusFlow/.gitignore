@@ -5,8 +5,10 @@ node_modules/
 
 # Expo
 .expo/
+.expo-check-web/
+.expo-web-check/
 dist/
-dist-screens/
+dist-*/
 web-build/
 expo-env.d.ts
 
