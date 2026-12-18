@@ -1,12 +1,15 @@
 import { configureStore } from '@reduxjs/toolkit';
 
-import authReducer from './slices/authSlice';
+import { setUnauthorizedHandler } from '../services/api';
+import { cancelAllTaskReminders } from '../services/notificationService';
+import { clearAllReminderMaps } from '../services/reminderStorage';
+import authReducer, { endSession } from './slices/authSlice';
 import profileReducer from './slices/profileSlice';
 import taskReducer from './slices/taskSlice';
 
 /**
  * CampusFlow Redux store.
- * State is in-memory only during the frontend stage.
+ * Auth, tasks, and profile all hydrate from the Express/MySQL backend.
  */
 const store = configureStore({
   reducer: {
@@ -14,6 +17,14 @@ const store = configureStore({
     tasks: taskReducer,
     profile: profileReducer,
   },
+});
+
+// A 401 from a protected endpoint means the stored JWT is no longer valid.
+// The Axios interceptor clears the stored session first; this resets Redux
+// state and removes device-local reminders mapped to that session.
+setUnauthorizedHandler(() => {
+  store.dispatch(endSession());
+  void Promise.all([cancelAllTaskReminders(), clearAllReminderMaps()]);
 });
 
 export type RootState = ReturnType<typeof store.getState>;

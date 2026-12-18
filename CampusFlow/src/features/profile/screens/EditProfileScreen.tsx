@@ -14,18 +14,25 @@ import {
 
 import PrimaryButton from '../../../components/buttons/PrimaryButton';
 import SecondaryButton from '../../../components/buttons/SecondaryButton';
+import FormMessage from '../../../components/common/FormMessage';
 import ProfileAvatar from '../../../components/common/ProfileAvatar';
 import ScreenHeader from '../../../components/common/ScreenHeader';
 import CustomInput from '../../../components/inputs/CustomInput';
 import useStatusBar from '../../../hooks/useStatusBar';
+import { persistAvatarForUser } from '../../../services/avatarStorage';
 import { useAppDispatch, useAppSelector } from '../../../store/hooks';
-import { selectProfile, updateProfile } from '../../../store/slices/profileSlice';
+import { selectAuthUser } from '../../../store/slices/authSlice';
+import {
+  selectProfile,
+  setAvatarUri as setStoredAvatarUri,
+  updateProfile,
+} from '../../../store/slices/profileSlice';
 import colors from '../../../theme/colors';
 import radius from '../../../theme/radius';
 import shadows from '../../../theme/shadows';
 import spacing from '../../../theme/spacing';
 import typography from '../../../theme/typography';
-import { isRequired, isValidEmail } from '../../../utils/formatters';
+import { isRequired, isValidEmail, isWithinMaxLength } from '../../../utils/formatters';
 import PhotoPickerDialog from '../components/PhotoPickerDialog';
 
 type ProfileForm = {
@@ -42,6 +49,7 @@ export default function EditProfileScreen() {
   const router = useRouter();
   const dispatch = useAppDispatch();
   const profile = useAppSelector(selectProfile);
+  const userId = useAppSelector(selectAuthUser)?.id ?? null;
 
   const [form, setForm] = useState<ProfileForm>({
     fullName: profile.fullName,
@@ -50,11 +58,15 @@ export default function EditProfileScreen() {
   });
   const [errors, setErrors] = useState<ProfileErrors>({});
   const [avatarUri, setAvatarUri] = useState<string | null>(profile.avatarUri ?? null);
+  const [avatarMimeType, setAvatarMimeType] = useState<string | null>(null);
   const [isPhotoDialogVisible, setIsPhotoDialogVisible] = useState(false);
   const [avatarError, setAvatarError] = useState<string | null>(null);
+  const [submitError, setSubmitError] = useState<string | null>(null);
+  const [isSubmitting, setIsSubmitting] = useState(false);
 
   const updateField = (field: keyof ProfileForm) => (value: string) => {
     setForm((previous) => ({ ...previous, [field]: value }));
+    setSubmitError(null);
     if (errors[field]) {
       setErrors((previous) => ({ ...previous, [field]: undefined }));
     }
@@ -65,8 +77,15 @@ export default function EditProfileScreen() {
 
     const asset = result.assets[0];
     if (asset?.uri) {
-      setAvatarUri(asset.uri);
+      const nextUri =
+        Platform.OS === 'web' && asset.base64
+          ? `data:${asset.mimeType ?? 'image/jpeg'};base64,${asset.base64}`
+          : asset.uri;
+
+      setAvatarUri(nextUri);
+      setAvatarMimeType(asset.mimeType ?? null);
       setAvatarError(null);
+      setSubmitError(null);
     }
   };
 
@@ -87,6 +106,7 @@ export default function EditProfileScreen() {
         allowsEditing: true,
         aspect: [1, 1],
         quality: 0.8,
+        base64: Platform.OS === 'web',
       });
       handlePickedImage(result);
     } catch {
@@ -111,6 +131,7 @@ export default function EditProfileScreen() {
         allowsEditing: true,
         aspect: [1, 1],
         quality: 0.8,
+        base64: Platform.OS === 'web',
       });
       handlePickedImage(result);
     } catch {
@@ -121,35 +142,72 @@ export default function EditProfileScreen() {
   const removePhoto = () => {
     setIsPhotoDialogVisible(false);
     setAvatarUri(null);
+    setAvatarMimeType(null);
     setAvatarError(null);
+    setSubmitError(null);
   };
 
-  const handleSave = () => {
+  const handleSave = async () => {
+    if (isSubmitting) return;
+
     const nextErrors: ProfileErrors = {};
 
-    if (!isRequired(form.fullName)) nextErrors.fullName = 'Full name is required.';
+    if (!isRequired(form.fullName)) {
+      nextErrors.fullName = 'Full name is required.';
+    } else if (!isWithinMaxLength(form.fullName.trim(), 120)) {
+      nextErrors.fullName = 'Use 120 characters or fewer.';
+    }
 
     if (!isRequired(form.email)) {
       nextErrors.email = 'Email is required.';
     } else if (!isValidEmail(form.email)) {
       nextErrors.email = 'Enter a valid email address.';
+    } else if (!isWithinMaxLength(form.email.trim(), 160)) {
+      nextErrors.email = 'Use 160 characters or fewer.';
     }
 
-    if (!isRequired(form.studentId)) nextErrors.studentId = 'Student ID (NIM) is required.';
+    if (!isRequired(form.studentId)) {
+      nextErrors.studentId = 'Student ID (NIM) is required.';
+    } else if (!isWithinMaxLength(form.studentId.trim(), 30)) {
+      nextErrors.studentId = 'Use 30 characters or fewer.';
+    }
 
     setErrors(nextErrors);
+    setSubmitError(null);
 
     if (Object.keys(nextErrors).length > 0) return;
 
-    dispatch(
-      updateProfile({
-        fullName: form.fullName.trim(),
-        email: form.email.trim(),
-        studentId: form.studentId.trim(),
+    if (!userId) {
+      setSubmitError('You are not signed in. Please sign in again.');
+      return;
+    }
+
+    setIsSubmitting(true);
+    try {
+      await dispatch(
+        updateProfile({
+          fullName: form.fullName.trim(),
+          email: form.email.trim(),
+          studentId: form.studentId.trim(),
+        })
+      ).unwrap();
+
+      const storedAvatar = await persistAvatarForUser(
+        userId,
+        profile.avatarUri ?? null,
         avatarUri,
-      })
-    );
-    router.back();
+        avatarMimeType
+      ).catch(() => avatarUri);
+
+      dispatch(setStoredAvatarUri(storedAvatar));
+      router.back();
+    } catch (error) {
+      setSubmitError(
+        typeof error === 'string' ? error : 'Unable to save your profile. Please try again.'
+      );
+    } finally {
+      setIsSubmitting(false);
+    }
   };
 
   return (
@@ -171,6 +229,7 @@ export default function EditProfileScreen() {
               <Pressable
                 accessibilityRole="button"
                 accessibilityLabel="Change profile photo"
+                disabled={isSubmitting}
                 onPress={() => setIsPhotoDialogVisible(true)}
                 style={({ pressed }) => [styles.avatarButton, pressed && styles.avatarButtonPressed]}
               >
@@ -188,13 +247,14 @@ export default function EditProfileScreen() {
                 title={avatarUri ? 'Change Photo' : 'Add Photo'}
                 icon="camera-outline"
                 variant="soft"
+                disabled={isSubmitting}
                 onPress={() => setIsPhotoDialogVisible(true)}
                 style={styles.changePhotoButton}
               />
 
               <Text style={styles.avatarHint}>
-                Pick a photo from your camera or gallery. The preview is saved locally for this
-                demo.
+                Pick a photo from your camera or gallery. Your photo is saved on this device for
+                your account; name, email, and NIM stay in your CampusFlow account.
               </Text>
               {avatarError ? <Text style={styles.avatarError}>{avatarError}</Text> : null}
             </View>
@@ -217,7 +277,7 @@ export default function EditProfileScreen() {
                 icon="mail-outline"
                 value={form.email}
                 onChangeText={updateField('email')}
-                placeholder="you@student.umm.ac.id"
+                placeholder="you@gmail.com"
                 keyboardType="email-address"
                 autoCapitalize="none"
                 autoComplete="email"
@@ -238,10 +298,15 @@ export default function EditProfileScreen() {
               />
             </View>
 
+            {submitError ? <FormMessage message={submitError} style={styles.submitError} /> : null}
+
             <PrimaryButton
               title="Save Changes"
               icon="checkmark-circle-outline"
-              onPress={handleSave}
+              loading={isSubmitting}
+              onPress={() => {
+                void handleSave();
+              }}
               style={styles.saveButton}
             />
           </View>
@@ -335,7 +400,10 @@ const styles = StyleSheet.create({
   lastField: {
     marginBottom: 0,
   },
+  submitError: {
+    marginTop: spacing.lg,
+  },
   saveButton: {
-    marginTop: spacing.xl,
+    marginTop: spacing.lg,
   },
 });

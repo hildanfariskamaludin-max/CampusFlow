@@ -5,13 +5,20 @@ import { SafeAreaView } from 'react-native-safe-area-context';
 
 import TaskCard from '../../../components/cards/TaskCard';
 import EmptyState from '../../../components/common/EmptyState';
+import FormMessage from '../../../components/common/FormMessage';
+import LoadingState from '../../../components/common/LoadingState';
 import ProfileAvatar from '../../../components/common/ProfileAvatar';
 import SectionTitle from '../../../components/common/SectionTitle';
 import ROUTES, { taskDetailPath } from '../../../constants/routes';
 import useStatusBar from '../../../hooks/useStatusBar';
-import { useAppSelector } from '../../../store/hooks';
+import { useAppDispatch, useAppSelector } from '../../../store/hooks';
 import { selectProfile } from '../../../store/slices/profileSlice';
-import { selectActiveTasks } from '../../../store/slices/taskSlice';
+import {
+  fetchTasks,
+  selectActiveTasks,
+  selectTaskError,
+  selectTaskStatus,
+} from '../../../store/slices/taskSlice';
 import colors from '../../../theme/colors';
 import radius from '../../../theme/radius';
 import shadows from '../../../theme/shadows';
@@ -28,8 +35,11 @@ export default function HomeScreen() {
   useStatusBar('dark');
 
   const router = useRouter();
+  const dispatch = useAppDispatch();
   const profile = useAppSelector(selectProfile);
   const tasks = useAppSelector(selectActiveTasks);
+  const taskStatus = useAppSelector(selectTaskStatus);
+  const taskError = useAppSelector(selectTaskError);
 
   const sortedTasks = sortTasksByDeadline(tasks);
   const dueToday = countDueToday(tasks);
@@ -91,16 +101,33 @@ export default function HomeScreen() {
             />
           </View>
 
-          {sortedTasks.length > 0 ? (
-            <View style={styles.list}>
-              {sortedTasks.map((task) => (
-                <TaskCard
-                  key={task.id}
-                  task={task}
-                  onPress={() => router.push(taskDetailPath(task.id))}
-                />
-              ))}
-            </View>
+          {taskStatus === 'loading' && sortedTasks.length === 0 ? (
+            <LoadingState message="Loading your tasks..." />
+          ) : taskStatus === 'failed' && sortedTasks.length === 0 ? (
+            <EmptyState
+              icon="cloud-offline-outline"
+              title="Couldn't load tasks"
+              message={taskError ?? 'Check that the backend is running, then try again.'}
+              actionLabel="Try again"
+              onAction={() => {
+                void dispatch(fetchTasks());
+              }}
+            />
+          ) : sortedTasks.length > 0 ? (
+            <>
+              {taskStatus === 'failed' && taskError ? (
+                <FormMessage message={taskError} style={styles.errorBanner} />
+              ) : null}
+              <View style={styles.list}>
+                {sortedTasks.map((task) => (
+                  <TaskCard
+                    key={task.id}
+                    task={task}
+                    onPress={() => router.push(taskDetailPath(task.id))}
+                  />
+                ))}
+              </View>
+            </>
           ) : (
             <EmptyState
               icon="checkbox-outline"
@@ -227,6 +254,9 @@ const styles = StyleSheet.create({
   },
   sectionHeader: {
     marginTop: spacing.xl,
+  },
+  errorBanner: {
+    marginBottom: spacing.md,
   },
   list: {
     gap: spacing.md,

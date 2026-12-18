@@ -15,6 +15,9 @@ export const isGmailAddress = (value: string): boolean =>
 export const hasMinLength = (value: string, length: number): boolean =>
   String(value || '').trim().length >= length;
 
+export const isWithinMaxLength = (value: string, maxLength: number): boolean =>
+  String(value || '').length <= maxLength;
+
 export const getInitials = (name: string): string => {
   const words = String(name || '')
     .trim()

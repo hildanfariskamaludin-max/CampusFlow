@@ -13,15 +13,18 @@ import {
 import PrimaryButton from '../../../components/buttons/PrimaryButton';
 import SecondaryButton from '../../../components/buttons/SecondaryButton';
 import ConfirmDialog from '../../../components/common/ConfirmDialog';
+import FormMessage from '../../../components/common/FormMessage';
 import ScreenHeader from '../../../components/common/ScreenHeader';
 import CustomInput from '../../../components/inputs/CustomInput';
 import useStatusBar from '../../../hooks/useStatusBar';
+import { useAppDispatch } from '../../../store/hooks';
+import { changePassword } from '../../../store/slices/profileSlice';
 import colors from '../../../theme/colors';
 import radius from '../../../theme/radius';
 import shadows from '../../../theme/shadows';
 import spacing from '../../../theme/spacing';
 import typography from '../../../theme/typography';
-import { hasMinLength, isRequired } from '../../../utils/formatters';
+import { hasMinLength, isRequired, isWithinMaxLength } from '../../../utils/formatters';
 
 type PasswordForm = {
   currentPassword: string;
@@ -31,26 +34,34 @@ type PasswordForm = {
 
 type PasswordErrors = Partial<Record<keyof PasswordForm, string>>;
 
+const EMPTY_FORM: PasswordForm = {
+  currentPassword: '',
+  newPassword: '',
+  confirmPassword: '',
+};
+
 export default function ChangePasswordScreen() {
   useStatusBar('dark');
 
   const router = useRouter();
-  const [form, setForm] = useState<PasswordForm>({
-    currentPassword: '',
-    newPassword: '',
-    confirmPassword: '',
-  });
+  const dispatch = useAppDispatch();
+  const [form, setForm] = useState<PasswordForm>(EMPTY_FORM);
   const [errors, setErrors] = useState<PasswordErrors>({});
-  const [isDialogVisible, setIsDialogVisible] = useState(false);
+  const [submitError, setSubmitError] = useState<string | null>(null);
+  const [isSubmitting, setIsSubmitting] = useState(false);
+  const [isSuccessVisible, setIsSuccessVisible] = useState(false);
 
   const updateField = (field: keyof PasswordForm) => (value: string) => {
     setForm((previous) => ({ ...previous, [field]: value }));
+    setSubmitError(null);
     if (errors[field]) {
       setErrors((previous) => ({ ...previous, [field]: undefined }));
     }
   };
 
-  const handleSubmit = () => {
+  const handleSubmit = async () => {
+    if (isSubmitting) return;
+
     const nextErrors: PasswordErrors = {};
 
     if (!isRequired(form.currentPassword)) {
@@ -61,6 +72,10 @@ export default function ChangePasswordScreen() {
       nextErrors.newPassword = 'New password is required.';
     } else if (!hasMinLength(form.newPassword, 6)) {
       nextErrors.newPassword = 'Use at least 6 characters.';
+    } else if (!isWithinMaxLength(form.newPassword, 72)) {
+      nextErrors.newPassword = 'Use 72 characters or fewer.';
+    } else if (form.newPassword === form.currentPassword) {
+      nextErrors.newPassword = 'New password must be different from the current password.';
     }
 
     if (!isRequired(form.confirmPassword)) {
@@ -70,9 +85,27 @@ export default function ChangePasswordScreen() {
     }
 
     setErrors(nextErrors);
+    setSubmitError(null);
 
-    if (Object.keys(nextErrors).length === 0) {
-      setIsDialogVisible(true);
+    if (Object.keys(nextErrors).length > 0) return;
+
+    setIsSubmitting(true);
+    try {
+      await dispatch(
+        changePassword({
+          currentPassword: form.currentPassword,
+          newPassword: form.newPassword,
+        })
+      ).unwrap();
+
+      setForm(EMPTY_FORM);
+      setIsSuccessVisible(true);
+    } catch (error) {
+      setSubmitError(
+        typeof error === 'string' ? error : 'Unable to update your password. Please try again.'
+      );
+    } finally {
+      setIsSubmitting(false);
     }
   };
 
@@ -96,8 +129,8 @@ export default function ChangePasswordScreen() {
                 <Ionicons name="lock-closed-outline" size={18} color={colors.secondary} />
               </View>
               <Text style={styles.infoText}>
-                Frontend preview only. Password updates will be connected to the backend in a
-                later stage — nothing is saved or sent right now.
+                Choose a password between 6 and 72 characters. After changing it, use the new
+                password the next time you sign in; this device stays signed in.
               </Text>
             </View>
 
@@ -137,21 +170,29 @@ export default function ChangePasswordScreen() {
                 textContentType="newPassword"
                 error={errors.confirmPassword}
                 returnKeyType="go"
-                onSubmitEditing={handleSubmit}
+                onSubmitEditing={() => {
+                  void handleSubmit();
+                }}
                 style={styles.lastField}
               />
             </View>
 
+            {submitError ? <FormMessage message={submitError} style={styles.submitError} /> : null}
+
             <PrimaryButton
               title="Update Password"
               icon="shield-checkmark-outline"
-              onPress={handleSubmit}
+              loading={isSubmitting}
+              onPress={() => {
+                void handleSubmit();
+              }}
               style={styles.submit}
             />
 
             <SecondaryButton
               title="Cancel"
               variant="soft"
+              disabled={isSubmitting}
               onPress={() => router.back()}
               style={styles.cancel}
             />
@@ -160,14 +201,20 @@ export default function ChangePasswordScreen() {
       </KeyboardAvoidingView>
 
       <ConfirmDialog
-        visible={isDialogVisible}
-        icon="information-circle-outline"
-        title="Not connected yet"
-        message="Passwords are not stored or verified in this frontend build. Your password was not changed."
-        confirmLabel="Understood"
+        visible={isSuccessVisible}
+        icon="checkmark-circle-outline"
+        title="Password updated"
+        message="Your password has been changed. Use the new password the next time you sign in."
+        confirmLabel="Done"
         showCancel={false}
-        onConfirm={() => setIsDialogVisible(false)}
-        onCancel={() => setIsDialogVisible(false)}
+        onConfirm={() => {
+          setIsSuccessVisible(false);
+          router.back();
+        }}
+        onCancel={() => {
+          setIsSuccessVisible(false);
+          router.back();
+        }}
       />
     </View>
   );
@@ -224,8 +271,11 @@ const styles = StyleSheet.create({
   lastField: {
     marginBottom: 0,
   },
+  submitError: {
+    marginTop: spacing.lg,
+  },
   submit: {
-    marginTop: spacing.xl,
+    marginTop: spacing.lg,
   },
   cancel: {
     marginTop: spacing.md,

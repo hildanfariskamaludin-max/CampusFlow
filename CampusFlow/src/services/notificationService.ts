@@ -130,6 +130,13 @@ export async function cancelTaskReminder(notificationId?: string | null): Promis
   await safely(() => Notifications.cancelScheduledNotificationAsync(notificationId), null);
 }
 
+/** Cancels every scheduled CampusFlow reminder (used when logging out). */
+export async function cancelAllTaskReminders(): Promise<void> {
+  if (!NOTIFICATIONS_SUPPORTED) return;
+
+  await safely(() => Notifications.cancelAllScheduledNotificationsAsync(), undefined);
+}
+
 /** Opens the matching task detail when the user taps a reminder. */
 export function listenForNotificationResponse(handler: (path: string) => void): () => void {
   if (!NOTIFICATIONS_SUPPORTED) return () => {};

@@ -9,6 +9,7 @@ import {
 } from 'react-native';
 
 import PrimaryButton from '../../../components/buttons/PrimaryButton';
+import FormMessage from '../../../components/common/FormMessage';
 import CustomInput from '../../../components/inputs/CustomInput';
 import DateTimeField from '../../../components/inputs/DateTimeField';
 import colors from '../../../theme/colors';
@@ -46,15 +47,19 @@ export default function TaskForm({
     return initialValues?.reminder ?? 'threeDays';
   });
   const [errors, setErrors] = useState<{ subject?: string }>({});
+  const [submitError, setSubmitError] = useState<string | null>(null);
   const [submitting, setSubmitting] = useState(false);
 
   const handleSubmit = async () => {
+    if (submitting) return;
+
     if (!isRequired(subject)) {
       setErrors({ subject: 'Subject is required.' });
       return;
     }
 
     setErrors({});
+    setSubmitError(null);
     setSubmitting(true);
 
     try {
@@ -65,6 +70,10 @@ export default function TaskForm({
         notes: notes.trim(),
         reminder,
       });
+    } catch (error) {
+      setSubmitError(
+        typeof error === 'string' ? error : 'Unable to save the task. Please try again.'
+      );
     } finally {
       setSubmitting(false);
     }
@@ -89,6 +98,7 @@ export default function TaskForm({
               value={subject}
               onChangeText={(value) => {
                 setSubject(value);
+                setSubmitError(null);
                 if (errors.subject) setErrors({});
               }}
               placeholder="e.g. Mobile Multi Platform assignment"
@@ -104,7 +114,10 @@ export default function TaskForm({
                   label="Date"
                   mode="date"
                   value={deadline}
-                  onChange={setDeadline}
+                  onChange={(value) => {
+                    setDeadline(value);
+                    setSubmitError(null);
+                  }}
                 />
               </View>
               <View style={[styles.half, styles.secondColumn]}>
@@ -112,21 +125,33 @@ export default function TaskForm({
                   label="Time"
                   mode="time"
                   value={deadline}
-                  onChange={setDeadline}
+                  onChange={(value) => {
+                    setDeadline(value);
+                    setSubmitError(null);
+                  }}
                 />
               </View>
             </View>
 
             <View style={styles.spacer} />
 
-            <ReminderPicker value={reminder} onChange={setReminder} />
+            <ReminderPicker
+              value={reminder}
+              onChange={(value) => {
+                setReminder(value);
+                setSubmitError(null);
+              }}
+            />
 
             <View style={styles.spacer} />
 
             <CustomInput
               label="Notes"
               value={notes}
-              onChangeText={setNotes}
+              onChangeText={(value) => {
+                setNotes(value);
+                setSubmitError(null);
+              }}
               placeholder="Add details, links, or reminders for this task..."
               multiline
               maxLength={600}
@@ -139,11 +164,15 @@ export default function TaskForm({
             choose No reminder to disable it.
           </Text>
 
+          {submitError ? <FormMessage message={submitError} style={styles.submitError} /> : null}
+
           <PrimaryButton
             title={submitLabel}
             icon="checkmark-circle-outline"
             loading={submitting}
-            onPress={handleSubmit}
+            onPress={() => {
+              void handleSubmit();
+            }}
           />
         </View>
       </ScrollView>
@@ -195,5 +224,8 @@ const styles = StyleSheet.create({
     color: colors.textMuted,
     fontSize: typography.sizes.xs,
     lineHeight: typography.lineHeights.sm,
+  },
+  submitError: {
+    marginBottom: spacing.md,
   },
 });

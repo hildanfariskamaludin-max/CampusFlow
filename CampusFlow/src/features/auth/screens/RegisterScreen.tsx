@@ -4,13 +4,20 @@ import { StyleSheet, Text, View } from 'react-native';
 
 import PrimaryButton from '../../../components/buttons/PrimaryButton';
 import SecondaryButton from '../../../components/buttons/SecondaryButton';
-import ConfirmDialog from '../../../components/common/ConfirmDialog';
+import FormMessage from '../../../components/common/FormMessage';
 import CustomInput from '../../../components/inputs/CustomInput';
 import ROUTES from '../../../constants/routes';
+import { useAppDispatch } from '../../../store/hooks';
+import { register } from '../../../store/slices/authSlice';
 import colors from '../../../theme/colors';
 import spacing from '../../../theme/spacing';
 import typography from '../../../theme/typography';
-import { hasMinLength, isGmailAddress, isRequired } from '../../../utils/formatters';
+import {
+  hasMinLength,
+  isGmailAddress,
+  isRequired,
+  isWithinMaxLength,
+} from '../../../utils/formatters';
 import AuthLayout from '../components/AuthLayout';
 
 type RegisterForm = {
@@ -31,21 +38,30 @@ const INITIAL_FORM: RegisterForm = {
 
 export default function RegisterScreen() {
   const router = useRouter();
+  const dispatch = useAppDispatch();
   const [form, setForm] = useState<RegisterForm>(INITIAL_FORM);
   const [errors, setErrors] = useState<RegisterErrors>({});
-  const [isDialogVisible, setIsDialogVisible] = useState(false);
+  const [submitError, setSubmitError] = useState<string | null>(null);
+  const [isSubmitting, setIsSubmitting] = useState(false);
 
   const updateField = (field: keyof RegisterForm) => (value: string) => {
     setForm((previous) => ({ ...previous, [field]: value }));
+    setSubmitError(null);
     if (errors[field]) {
       setErrors((previous) => ({ ...previous, [field]: undefined }));
     }
   };
 
-  const handleRegister = () => {
+  const handleRegister = async () => {
+    if (isSubmitting) return;
+
     const nextErrors: RegisterErrors = {};
 
-    if (!isRequired(form.fullName)) nextErrors.fullName = 'Full name is required.';
+    if (!isRequired(form.fullName)) {
+      nextErrors.fullName = 'Full name is required.';
+    } else if (!isWithinMaxLength(form.fullName.trim(), 120)) {
+      nextErrors.fullName = 'Use 120 characters or fewer.';
+    }
 
     if (!isRequired(form.email)) {
       nextErrors.email = 'Gmail address is required.';
@@ -57,6 +73,8 @@ export default function RegisterScreen() {
       nextErrors.password = 'Password is required.';
     } else if (!hasMinLength(form.password, 6)) {
       nextErrors.password = 'Use at least 6 characters.';
+    } else if (!isWithinMaxLength(form.password, 72)) {
+      nextErrors.password = 'Use 72 characters or fewer.';
     }
 
     if (!isRequired(form.confirmPassword)) {
@@ -66,16 +84,26 @@ export default function RegisterScreen() {
     }
 
     setErrors(nextErrors);
+    setSubmitError(null);
 
-    if (Object.keys(nextErrors).length === 0) {
-      setIsDialogVisible(true);
+    if (Object.keys(nextErrors).length > 0) return;
+
+    setIsSubmitting(true);
+    try {
+      await dispatch(
+        register({
+          fullName: form.fullName,
+          email: form.email,
+          password: form.password,
+        })
+      ).unwrap();
+    } catch (error) {
+      setSubmitError(
+        typeof error === 'string' ? error : 'Unable to create your account. Please try again.'
+      );
+    } finally {
+      setIsSubmitting(false);
     }
-  };
-
-  const closeDialog = () => {
-    setIsDialogVisible(false);
-    setForm(INITIAL_FORM);
-    router.replace(ROUTES.LOGIN);
   };
 
   return (
@@ -134,13 +162,20 @@ export default function RegisterScreen() {
           textContentType="newPassword"
           error={errors.confirmPassword}
           returnKeyType="go"
-          onSubmitEditing={handleRegister}
+          onSubmitEditing={() => {
+            void handleRegister();
+          }}
         />
+
+        {submitError ? <FormMessage message={submitError} style={styles.submitError} /> : null}
 
         <PrimaryButton
           title="Register"
           icon="person-add-outline"
-          onPress={handleRegister}
+          onPress={() => {
+            void handleRegister();
+          }}
+          loading={isSubmitting}
           style={styles.submit}
         />
 
@@ -148,20 +183,10 @@ export default function RegisterScreen() {
           title="Back to login"
           variant="soft"
           onPress={() => router.back()}
+          disabled={isSubmitting}
           style={styles.backButton}
         />
       </View>
-
-      <ConfirmDialog
-        visible={isDialogVisible}
-        icon="shield-checkmark-outline"
-        title="Frontend preview"
-        message="Accounts are not saved in this build. Nothing you typed is stored; continue to the Login screen to open a local demo session."
-        confirmLabel="Go to Login"
-        showCancel={false}
-        onConfirm={closeDialog}
-        onCancel={closeDialog}
-      />
     </AuthLayout>
   );
 }
@@ -182,6 +207,9 @@ const styles = StyleSheet.create({
   },
   form: {
     marginTop: spacing.sm,
+  },
+  submitError: {
+    marginBottom: spacing.md,
   },
   submit: {
     marginTop: spacing.xs,

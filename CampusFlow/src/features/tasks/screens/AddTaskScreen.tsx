@@ -5,9 +5,8 @@ import { StyleSheet, View } from 'react-native';
 import ScreenHeader from '../../../components/common/ScreenHeader';
 import ROUTES from '../../../constants/routes';
 import useStatusBar from '../../../hooks/useStatusBar';
-import { scheduleTaskReminder } from '../../../services/notificationService';
 import { useAppDispatch } from '../../../store/hooks';
-import { addTask, updateTask } from '../../../store/slices/taskSlice';
+import { createTask } from '../../../store/slices/taskSlice';
 import colors from '../../../theme/colors';
 import type { TaskInput } from '../../../types/models';
 import TaskForm from '../components/TaskForm';
@@ -21,21 +20,7 @@ export default function AddTaskScreen() {
   const [formKey, setFormKey] = useState(0);
 
   const handleSubmit = async (values: TaskInput) => {
-    const action = dispatch(addTask(values));
-    const createdTask = action.payload;
-
-    const reminderId = await scheduleTaskReminder({
-      taskId: createdTask.id,
-      subject: createdTask.subject,
-      date: createdTask.date,
-      time: createdTask.time,
-      reminder: createdTask.reminder,
-    });
-
-    if (reminderId) {
-      dispatch(updateTask({ id: createdTask.id, reminderId }));
-    }
-
+    await dispatch(createTask(values)).unwrap();
     setFormKey((previous) => previous + 1);
     router.replace(ROUTES.HOME);
   };

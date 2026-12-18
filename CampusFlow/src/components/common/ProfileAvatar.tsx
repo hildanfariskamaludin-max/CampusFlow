@@ -15,7 +15,7 @@ type ProfileAvatarProps = {
 
 /**
  * Profile picture with an initial-based fallback.
- * The local image URI is stored in Redux until the profile API is connected.
+ * The avatar image is stored on-device per account and hydrated into Redux.
  */
 export default function ProfileAvatar({ name, size = 88, uri, style }: ProfileAvatarProps) {
   const initials = getInitials(name);

@@ -11,7 +11,7 @@ import ProfileAvatar from '../../../components/common/ProfileAvatar';
 import ROUTES from '../../../constants/routes';
 import useStatusBar from '../../../hooks/useStatusBar';
 import { useAppDispatch, useAppSelector } from '../../../store/hooks';
-import { endSession } from '../../../store/slices/authSlice';
+import { logout } from '../../../store/slices/authSlice';
 import { selectProfile } from '../../../store/slices/profileSlice';
 import colors from '../../../theme/colors';
 import radius from '../../../theme/radius';
@@ -29,7 +29,7 @@ export default function ProfileScreen() {
 
   const handleLogout = () => {
     setIsLogoutVisible(false);
-    dispatch(endSession());
+    void dispatch(logout());
   };
 
   const handleBack = () => {
@@ -75,10 +75,12 @@ export default function ProfileScreen() {
             {profile.email}
           </Text>
 
-          <View style={styles.nimChip}>
-            <Ionicons name="id-card-outline" size={13} color={colors.white} />
-            <Text style={styles.nimText}>NIM {profile.studentId}</Text>
-          </View>
+          {profile.studentId ? (
+            <View style={styles.nimChip}>
+              <Ionicons name="id-card-outline" size={13} color={colors.white} />
+              <Text style={styles.nimText}>NIM {profile.studentId}</Text>
+            </View>
+          ) : null}
         </SafeAreaView>
       </View>
 
@@ -111,9 +113,8 @@ export default function ProfileScreen() {
             style={styles.logoutButton}
           />
 
-          <Text style={styles.demoNote}>
-            You are signed in to a local demo session. Profile and task data stay on this device
-            and reset when the app reloads.
+          <Text style={styles.accountNote}>
+            Your profile is linked to your CampusFlow account. Your photo is saved on this device.
           </Text>
           <Text style={styles.version}>CampusFlow v1.0.0</Text>
         </View>
@@ -123,7 +124,7 @@ export default function ProfileScreen() {
         visible={isLogoutVisible}
         icon="log-out-outline"
         title="Log out?"
-        message="You will return to the Login screen. Your demo tasks stay in memory until the app reloads."
+        message="You will return to the Login screen. You can sign in again anytime."
         confirmLabel="Logout"
         cancelLabel="Stay"
         onConfirm={handleLogout}
@@ -259,7 +260,7 @@ const styles = StyleSheet.create({
   logoutButton: {
     marginTop: spacing.xl,
   },
-  demoNote: {
+  accountNote: {
     marginTop: spacing.xl,
     color: colors.textMuted,
     fontSize: typography.sizes.xs,

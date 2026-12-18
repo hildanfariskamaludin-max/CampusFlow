@@ -4,14 +4,15 @@ import { StyleSheet, Text, View } from 'react-native';
 
 import PrimaryButton from '../../../components/buttons/PrimaryButton';
 import SecondaryButton from '../../../components/buttons/SecondaryButton';
+import FormMessage from '../../../components/common/FormMessage';
 import CustomInput from '../../../components/inputs/CustomInput';
 import ROUTES from '../../../constants/routes';
 import { useAppDispatch } from '../../../store/hooks';
-import { startDemoSession } from '../../../store/slices/authSlice';
+import { login } from '../../../store/slices/authSlice';
 import colors from '../../../theme/colors';
 import spacing from '../../../theme/spacing';
 import typography from '../../../theme/typography';
-import { hasMinLength, isRequired, isValidEmail } from '../../../utils/formatters';
+import { hasMinLength, isRequired, isValidEmail, isWithinMaxLength } from '../../../utils/formatters';
 import AuthLayout from '../components/AuthLayout';
 
 type LoginErrors = {
@@ -26,8 +27,12 @@ export default function LoginScreen() {
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
   const [errors, setErrors] = useState<LoginErrors>({});
+  const [submitError, setSubmitError] = useState<string | null>(null);
+  const [isSubmitting, setIsSubmitting] = useState(false);
 
-  const handleLogin = () => {
+  const handleLogin = async () => {
+    if (isSubmitting) return;
+
     const nextErrors: LoginErrors = {};
 
     if (!isRequired(email)) {
@@ -40,12 +45,22 @@ export default function LoginScreen() {
       nextErrors.password = 'Password is required.';
     } else if (!hasMinLength(password, 6)) {
       nextErrors.password = 'Use at least 6 characters.';
+    } else if (!isWithinMaxLength(password, 72)) {
+      nextErrors.password = 'Use 72 characters or fewer.';
     }
 
     setErrors(nextErrors);
+    setSubmitError(null);
 
-    if (Object.keys(nextErrors).length === 0) {
-      dispatch(startDemoSession());
+    if (Object.keys(nextErrors).length > 0) return;
+
+    setIsSubmitting(true);
+    try {
+      await dispatch(login({ email, password })).unwrap();
+    } catch (error) {
+      setSubmitError(typeof error === 'string' ? error : 'Unable to sign in. Please try again.');
+    } finally {
+      setIsSubmitting(false);
     }
   };
 
@@ -61,9 +76,10 @@ export default function LoginScreen() {
           value={email}
           onChangeText={(value) => {
             setEmail(value);
+            setSubmitError(null);
             if (errors.email) setErrors((previous) => ({ ...previous, email: undefined }));
           }}
-          placeholder="you@student.umm.ac.id"
+          placeholder="you@gmail.com"
           keyboardType="email-address"
           autoCapitalize="none"
           autoComplete="email"
@@ -78,6 +94,7 @@ export default function LoginScreen() {
           value={password}
           onChangeText={(value) => {
             setPassword(value);
+            setSubmitError(null);
             if (errors.password) setErrors((previous) => ({ ...previous, password: undefined }));
           }}
           placeholder="Enter your password"
@@ -87,13 +104,20 @@ export default function LoginScreen() {
           textContentType="password"
           error={errors.password}
           returnKeyType="go"
-          onSubmitEditing={handleLogin}
+          onSubmitEditing={() => {
+            void handleLogin();
+          }}
         />
+
+        {submitError ? <FormMessage message={submitError} style={styles.submitError} /> : null}
 
         <PrimaryButton
           title="Login"
           icon="log-in-outline"
-          onPress={handleLogin}
+          onPress={() => {
+            void handleLogin();
+          }}
+          loading={isSubmitting}
           style={styles.submit}
         />
 
@@ -102,6 +126,7 @@ export default function LoginScreen() {
           <SecondaryButton
             title="Create an account"
             onPress={() => router.push(ROUTES.REGISTER)}
+            disabled={isSubmitting}
             style={styles.footerButton}
           />
         </View>
@@ -126,6 +151,9 @@ const styles = StyleSheet.create({
   },
   form: {
     marginTop: spacing.sm,
+  },
+  submitError: {
+    marginBottom: spacing.md,
   },
   submit: {
     marginTop: spacing.xs,

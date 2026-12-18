@@ -7,14 +7,20 @@ import PrimaryButton from '../../../components/buttons/PrimaryButton';
 import SecondaryButton from '../../../components/buttons/SecondaryButton';
 import ConfirmDialog from '../../../components/common/ConfirmDialog';
 import EmptyState from '../../../components/common/EmptyState';
+import FormMessage from '../../../components/common/FormMessage';
+import LoadingState from '../../../components/common/LoadingState';
 import ScreenHeader from '../../../components/common/ScreenHeader';
 import SectionTitle from '../../../components/common/SectionTitle';
 import { getReminderLabel } from '../../../constants/reminders';
 import ROUTES, { taskEditPath } from '../../../constants/routes';
 import useStatusBar from '../../../hooks/useStatusBar';
-import { cancelTaskReminder } from '../../../services/notificationService';
 import { useAppDispatch, useAppSelector } from '../../../store/hooks';
-import { deleteTask, finishTask, selectTaskById } from '../../../store/slices/taskSlice';
+import {
+  deleteTask,
+  finishTask,
+  selectTaskById,
+  selectTaskStatus,
+} from '../../../store/slices/taskSlice';
 import colors from '../../../theme/colors';
 import radius from '../../../theme/radius';
 import shadows from '../../../theme/shadows';
@@ -29,37 +35,68 @@ export default function TaskDetailScreen() {
   const { taskId } = useLocalSearchParams<{ taskId: string }>();
   const dispatch = useAppDispatch();
   const task = useAppSelector((state) => selectTaskById(state, taskId));
+  const taskStatus = useAppSelector(selectTaskStatus);
   const [dialog, setDialog] = useState<'finish' | 'delete' | null>(null);
+  const [isSubmitting, setIsSubmitting] = useState(false);
+  const [actionError, setActionError] = useState<string | null>(null);
 
   if (!task) {
     return (
       <View style={styles.root}>
         <ScreenHeader title="Task Detail" />
-        <View style={styles.fallback}>
-          <EmptyState
-            icon="alert-circle-outline"
-            title="Task not found"
-            message="This task may have been deleted. Go back to your task list to continue."
-            actionLabel="Back to tasks"
-            onAction={() => router.back()}
-          />
-        </View>
+        {taskStatus === 'loading' ? (
+          <LoadingState message="Loading task..." />
+        ) : (
+          <View style={styles.fallback}>
+            <EmptyState
+              icon="alert-circle-outline"
+              title="Task not found"
+              message="This task may have been deleted. Go back to your task list to continue."
+              actionLabel="Back to tasks"
+              onAction={() => router.back()}
+            />
+          </View>
+        )}
       </View>
     );
   }
 
   const handleFinish = async () => {
-    await cancelTaskReminder(task.reminderId);
-    dispatch(finishTask(task.id));
-    setDialog(null);
-    router.replace(ROUTES.HISTORY);
+    if (isSubmitting) return;
+
+    setIsSubmitting(true);
+    setActionError(null);
+    try {
+      await dispatch(finishTask(task.id)).unwrap();
+      setDialog(null);
+      router.replace(ROUTES.HISTORY);
+    } catch (error) {
+      setDialog(null);
+      setActionError(
+        typeof error === 'string' ? error : 'Unable to finish the task. Please try again.'
+      );
+    } finally {
+      setIsSubmitting(false);
+    }
   };
 
   const handleDelete = async () => {
-    await cancelTaskReminder(task.reminderId);
-    dispatch(deleteTask(task.id));
-    setDialog(null);
-    router.back();
+    if (isSubmitting) return;
+
+    setIsSubmitting(true);
+    setActionError(null);
+    try {
+      await dispatch(deleteTask(task.id)).unwrap();
+      setDialog(null);
+      router.back();
+    } catch (error) {
+      setDialog(null);
+      setActionError(
+        typeof error === 'string' ? error : 'Unable to delete the task. Please try again.'
+      );
+    } finally {
+      setIsSubmitting(false);
+    }
   };
 
   return (
@@ -136,17 +173,21 @@ export default function TaskDetailScreen() {
           </View>
 
           <View style={styles.actions}>
+            {actionError ? <FormMessage message={actionError} style={styles.actionError} /> : null}
+
             {task.status === 'active' ? (
               <>
                 <PrimaryButton
                   title="Finish Task"
                   icon="checkmark-done-outline"
+                  loading={isSubmitting}
                   onPress={() => setDialog('finish')}
                 />
                 <SecondaryButton
                   title="Edit Task"
                   icon="create-outline"
                   variant="soft"
+                  disabled={isSubmitting}
                   onPress={() => router.push(taskEditPath(task.id))}
                   style={styles.secondaryAction}
                 />
@@ -156,6 +197,7 @@ export default function TaskDetailScreen() {
                 title="Delete Task"
                 icon="trash-outline"
                 variant="soft"
+                disabled={isSubmitting}
                 onPress={() => setDialog('delete')}
               />
             )}
@@ -168,10 +210,14 @@ export default function TaskDetailScreen() {
         icon="checkmark-done-outline"
         title="Finish this task?"
         message={`"${task.subject}" will move to History. You can delete it from there.`}
-        confirmLabel="Finish Task"
+        confirmLabel={isSubmitting ? 'Finishing...' : 'Finish Task'}
         cancelLabel="Not yet"
-        onConfirm={handleFinish}
-        onCancel={() => setDialog(null)}
+        onConfirm={() => {
+          void handleFinish();
+        }}
+        onCancel={() => {
+          if (!isSubmitting) setDialog(null);
+        }}
       />
 
       <ConfirmDialog
@@ -179,10 +225,14 @@ export default function TaskDetailScreen() {
         icon="trash-outline"
         title="Delete this task?"
         message={`"${task.subject}" will be permanently removed from History. This cannot be undone.`}
-        confirmLabel="Delete Task"
+        confirmLabel={isSubmitting ? 'Deleting...' : 'Delete Task'}
         cancelLabel="Keep Task"
-        onConfirm={handleDelete}
-        onCancel={() => setDialog(null)}
+        onConfirm={() => {
+          void handleDelete();
+        }}
+        onCancel={() => {
+          if (!isSubmitting) setDialog(null);
+        }}
       />
     </View>
   );
@@ -314,6 +364,9 @@ const styles = StyleSheet.create({
   },
   actions: {
     marginTop: spacing.xl,
+  },
+  actionError: {
+    marginBottom: spacing.md,
   },
   secondaryAction: {
     marginTop: spacing.md,

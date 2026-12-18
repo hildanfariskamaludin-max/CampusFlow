@@ -7,11 +7,18 @@ import { SafeAreaView } from 'react-native-safe-area-context';
 import TaskCard from '../../../components/cards/TaskCard';
 import ConfirmDialog from '../../../components/common/ConfirmDialog';
 import EmptyState from '../../../components/common/EmptyState';
+import FormMessage from '../../../components/common/FormMessage';
+import LoadingState from '../../../components/common/LoadingState';
 import ROUTES, { taskDetailPath } from '../../../constants/routes';
 import useStatusBar from '../../../hooks/useStatusBar';
-import { cancelTaskReminder } from '../../../services/notificationService';
 import { useAppDispatch, useAppSelector } from '../../../store/hooks';
-import { deleteTask, selectFinishedTasks } from '../../../store/slices/taskSlice';
+import {
+  deleteTask,
+  fetchTasks,
+  selectFinishedTasks,
+  selectTaskError,
+  selectTaskStatus,
+} from '../../../store/slices/taskSlice';
 import colors from '../../../theme/colors';
 import spacing from '../../../theme/spacing';
 import typography from '../../../theme/typography';
@@ -23,14 +30,28 @@ export default function HistoryScreen() {
   const router = useRouter();
   const dispatch = useAppDispatch();
   const finishedTasks = useAppSelector(selectFinishedTasks);
+  const taskStatus = useAppSelector(selectTaskStatus);
+  const taskError = useAppSelector(selectTaskError);
   const [taskToDelete, setTaskToDelete] = useState<Task | null>(null);
+  const [isDeleting, setIsDeleting] = useState(false);
+  const [actionError, setActionError] = useState<string | null>(null);
 
   const handleDelete = async () => {
-    if (!taskToDelete) return;
+    if (!taskToDelete || isDeleting) return;
 
-    await cancelTaskReminder(taskToDelete.reminderId);
-    dispatch(deleteTask(taskToDelete.id));
-    setTaskToDelete(null);
+    setIsDeleting(true);
+    setActionError(null);
+    try {
+      await dispatch(deleteTask(taskToDelete.id)).unwrap();
+      setTaskToDelete(null);
+    } catch (error) {
+      setTaskToDelete(null);
+      setActionError(
+        typeof error === 'string' ? error : 'Unable to delete the task. Please try again.'
+      );
+    } finally {
+      setIsDeleting(false);
+    }
   };
 
   return (
@@ -58,17 +79,36 @@ export default function HistoryScreen() {
             </View>
           </View>
 
-          {finishedTasks.length > 0 ? (
-            <View style={styles.list}>
-              {finishedTasks.map((task) => (
-                <TaskCard
-                  key={task.id}
-                  task={task}
-                  onPress={() => router.push(taskDetailPath(task.id))}
-                  onDelete={() => setTaskToDelete(task)}
-                />
-              ))}
-            </View>
+          {actionError ? <FormMessage message={actionError} style={styles.message} /> : null}
+
+          {taskStatus === 'loading' && finishedTasks.length === 0 ? (
+            <LoadingState message="Loading your history..." />
+          ) : taskStatus === 'failed' && finishedTasks.length === 0 ? (
+            <EmptyState
+              icon="cloud-offline-outline"
+              title="Couldn't load history"
+              message={taskError ?? 'Check that the backend is running, then try again.'}
+              actionLabel="Try again"
+              onAction={() => {
+                void dispatch(fetchTasks());
+              }}
+            />
+          ) : finishedTasks.length > 0 ? (
+            <>
+              {taskStatus === 'failed' && taskError ? (
+                <FormMessage message={taskError} style={styles.message} />
+              ) : null}
+              <View style={styles.list}>
+                {finishedTasks.map((task) => (
+                  <TaskCard
+                    key={task.id}
+                    task={task}
+                    onPress={() => router.push(taskDetailPath(task.id))}
+                    onDelete={() => setTaskToDelete(task)}
+                  />
+                ))}
+              </View>
+            </>
           ) : (
             <EmptyState
               icon="time-outline"
@@ -90,10 +130,14 @@ export default function HistoryScreen() {
             ? `"${taskToDelete.subject}" will be permanently removed. This cannot be undone.`
             : undefined
         }
-        confirmLabel="Delete"
+        confirmLabel={isDeleting ? 'Deleting...' : 'Delete'}
         cancelLabel="Cancel"
-        onConfirm={handleDelete}
-        onCancel={() => setTaskToDelete(null)}
+        onConfirm={() => {
+          void handleDelete();
+        }}
+        onCancel={() => {
+          if (!isDeleting) setTaskToDelete(null);
+        }}
       />
     </SafeAreaView>
   );
@@ -147,6 +191,9 @@ const styles = StyleSheet.create({
     backgroundColor: colors.lightBlue,
     alignItems: 'center',
     justifyContent: 'center',
+  },
+  message: {
+    marginBottom: spacing.md,
   },
   list: {
     gap: spacing.md,

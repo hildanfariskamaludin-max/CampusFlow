@@ -2,11 +2,15 @@ import { useLocalSearchParams, useRouter } from 'expo-router';
 import { StyleSheet, View } from 'react-native';
 
 import EmptyState from '../../../components/common/EmptyState';
+import LoadingState from '../../../components/common/LoadingState';
 import ScreenHeader from '../../../components/common/ScreenHeader';
 import useStatusBar from '../../../hooks/useStatusBar';
-import { cancelTaskReminder, scheduleTaskReminder } from '../../../services/notificationService';
 import { useAppDispatch, useAppSelector } from '../../../store/hooks';
-import { selectTaskById, updateTask } from '../../../store/slices/taskSlice';
+import {
+  selectTaskById,
+  selectTaskStatus,
+  updateTask,
+} from '../../../store/slices/taskSlice';
 import colors from '../../../theme/colors';
 import spacing from '../../../theme/spacing';
 import type { TaskInput } from '../../../types/models';
@@ -19,33 +23,31 @@ export default function EditTaskScreen() {
   const { taskId } = useLocalSearchParams<{ taskId: string }>();
   const dispatch = useAppDispatch();
   const task = useAppSelector((state) => selectTaskById(state, taskId));
+  const taskStatus = useAppSelector(selectTaskStatus);
 
   if (!task) {
     return (
       <View style={styles.root}>
         <ScreenHeader title="Edit Task" />
-        <View style={styles.fallback}>
-          <EmptyState
-            icon="alert-circle-outline"
-            title="Task not found"
-            message="This task may have been deleted. Go back to your task list to continue."
-            actionLabel="Back to tasks"
-            onAction={() => router.back()}
-          />
-        </View>
+        {taskStatus === 'loading' ? (
+          <LoadingState message="Loading task..." />
+        ) : (
+          <View style={styles.fallback}>
+            <EmptyState
+              icon="alert-circle-outline"
+              title="Task not found"
+              message="This task may have been deleted. Go back to your task list to continue."
+              actionLabel="Back to tasks"
+              onAction={() => router.back()}
+            />
+          </View>
+        )}
       </View>
     );
   }
 
   const handleSubmit = async (values: TaskInput) => {
-    await cancelTaskReminder(task.reminderId);
-
-    const reminderId = await scheduleTaskReminder({
-      taskId: task.id,
-      ...values,
-    });
-
-    dispatch(updateTask({ id: task.id, ...values, reminderId }));
+    await dispatch(updateTask({ id: task.id, values })).unwrap();
     router.back();
   };
 
