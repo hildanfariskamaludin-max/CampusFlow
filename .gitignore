@@ -25,3 +25,9 @@ Desktop.ini
 *.log
 eror.jpeg
 broser.jpeg
+
+# UI/UX design assets and local proposals
+ui,ux/
+proposal.md
+proposal.pdf
+
