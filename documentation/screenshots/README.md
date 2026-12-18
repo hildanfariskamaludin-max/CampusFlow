@@ -14,7 +14,8 @@ root [`README.md`](../../README.md) and the app [`README.md`](../../CampusFlow/R
 The screenshots use the web build for automation, but the same screens and layout
 run in Expo Go on Android and iOS. Local task notifications are scheduled in
 Expo Go; the web preview can display the reminder control but cannot fire a
-notification.
+notification. Android/Expo Go device screenshots can be added after the manual
+checklist in [`../testing-checklist.md`](../testing-checklist.md) passes.
 
 ## Files
 

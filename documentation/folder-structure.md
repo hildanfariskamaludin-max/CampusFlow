@@ -8,6 +8,7 @@ UAS-Mobile-MultiPlatform/
 ├── backend/           # Express REST API
 ├── database/          # MySQL migrations, seeds, schema
 ├── documentation/     # Project documentation
+├── proposal.md        # UAS proposal and design document
 ├── README.md
 ├── .gitignore
 └── .env.example
@@ -136,6 +137,8 @@ documentation/
 ├── project-overview.md
 ├── folder-structure.md
 ├── development-roadmap.md
+├── demo-script.md          # Final presentation walkthrough
+├── testing-checklist.md    # Automated and device test checklist
 └── screenshots/            # UI screenshots of every app screen
     ├── 01-login.png
     ├── 02-register.png

@@ -36,7 +36,7 @@ mobile viewport (2× scale). The same UI runs in Expo Go.
 | `CampusFlow/`   | Expo React Native mobile app (Expo Go)       |
 | `backend/`      | Node.js + Express REST API                   |
 | `database/`     | MySQL migrations, seeds, and schema          |
-| `documentation/`| Architecture, folder structure, roadmap, screenshots |
+| `documentation/`| Architecture, folder structure, roadmap, demo script, testing checklist, screenshots |
 
 The three projects are independent: separate dependencies, scripts, and
 environment files.
@@ -148,15 +148,34 @@ never commit real secrets.
 | `backend`   | `npm run dev` | Start API with nodemon           |
 | `backend`   | `npm test`    | Run backend tests                |
 
+## Quality checks
+
+Run from `CampusFlow/`:
+
+```bash
+npm run typecheck
+npx expo-doctor
+npx expo export --platform web
+npx expo export --platform android
+```
+
+Latest results: typecheck passed, `expo-doctor` reports 20/20, and both exports
+succeeded. The manual Android/Expo Go checklist is in
+[`documentation/testing-checklist.md`](documentation/testing-checklist.md).
+The final presentation walkthrough is in
+[`documentation/demo-script.md`](documentation/demo-script.md).
+
 ## Current status
 
 - Frontend: all ten screens implemented in strict TypeScript with Expo Router,
-  Redux Toolkit local state, and the shared blue-white theme. Login/registration/password
-  flows are UI previews only; profile photos (camera/gallery + preview) are stored
-  locally and never uploaded; tasks and their reminder ids are saved locally with
-  AsyncStorage; task reminders are scheduled locally with `expo-notifications` and
-  cancelled when a task is finished or deleted; no backend is connected. Expo Go is
-  the primary target; an optional browser preview is enabled for quick desktop checks.
+  Redux Toolkit local state, and the shared blue-white theme. Login opens a local
+  demo session; registration and password change are UI previews. Profile photos
+  (camera/gallery + preview) are stored locally and never uploaded. Tasks and their
+  reminder ids are saved with AsyncStorage; task reminders are scheduled locally
+  with `expo-notifications` and cancelled when a task is finished or deleted.
+  Profile edits, avatar, and the demo session reset after an app reload. No backend
+  is connected. Expo Go is the primary target; an optional browser preview is
+  enabled for quick desktop checks.
 - Backend: Express shell with empty routers; no endpoints or database calls.
 - Database: SQL files contain documentation comments only; nothing executed.
 

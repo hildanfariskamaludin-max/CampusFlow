@@ -2,7 +2,8 @@
 
 Student task management app built with Expo / React Native and strict TypeScript.
 This package contains the frontend; the REST API in `../backend` is not connected
-yet and all data lives in local Redux state.
+yet. Tasks are persisted locally with AsyncStorage, while the demo session,
+profile, and avatar live in Redux memory.
 
 ## Run with Expo Go
 
@@ -24,6 +25,18 @@ npm run typecheck
 
 This calls `tsc --noEmit` and checks every `.ts` / `.tsx` file against the
 Expo + React Native types.
+
+## Quality checks
+
+Latest automated results:
+
+- `npm run typecheck` - pass
+- `npx expo-doctor` - 20/20
+- `npx expo export --platform web` - pass
+- `npx expo export --platform android` - pass
+
+See [`../documentation/testing-checklist.md`](../documentation/testing-checklist.md)
+for the manual Android/Expo Go checklist.
 
 ## Web preview (optional)
 
@@ -100,8 +113,9 @@ full-resolution files live in
   local session; no credentials are stored, verified, or sent anywhere.
 - Registration and password change are UI previews and do not persist data.
 - Profile photos can be taken with the camera (mobile) or chosen from the
-  gallery, previewed, and stored as a local URI in Redux. Nothing is uploaded;
-  the photo resets when the app reloads.
+  gallery, previewed, and stored as a local URI in Redux. Nothing is uploaded.
+  Profile edits, the avatar, and the demo session reset when the app reloads;
+  only tasks are persisted.
 - Task reminders use `expo-notifications` and are scheduled locally three days
   before, two days before, one day before, or one hour before the deadline. New
   tasks default to **H-3 (three days before)**; choose `No reminder` to disable
