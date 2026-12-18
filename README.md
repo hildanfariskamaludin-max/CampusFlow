@@ -8,8 +8,9 @@ device-local avatars, and local reminder ids stay on the device.
 
 ## Application preview
 
-All screens below were captured from the Expo web build at a **390 × 844**
-mobile viewport (2× scale). The same UI runs in Expo Go.
+All screens below were refreshed from the integrated Expo web build (running
+against the Express + MySQL backend) at a **390 × 844** mobile viewport (2×
+scale). The same UI runs in Expo Go.
 
 | Login | Register |
 | --- | --- |

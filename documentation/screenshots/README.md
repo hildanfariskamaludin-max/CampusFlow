@@ -8,14 +8,15 @@ root [`README.md`](../../README.md) and the app [`README.md`](../../CampusFlow/R
 - Source: `expo export --platform web` static build (Expo SDK 58 / Expo Router)
 - Viewport: **390 × 844** CSS pixels, device scale factor **2** (780 × 1688 PNG)
 - Browser: headless Google Chrome driven through the DevTools Protocol
-- Session: captured from the frontend prototype phase, before full-stack API
-  integration; refreshed captures with a real registered account are planned
-  after the manual device checklist
+- Session: refreshed from the integrated full-stack build against the running
+  Express + MySQL backend, using a registered demo account (`Aulia Rahma`) with
+  three active tasks and two finished tasks seeded for the capture; profile
+  initials are shown (the local avatar picker flow is also verified)
 - Fonts and screen transitions were allowed to settle before each capture
 
 The screenshots use the web build for automation, but the same screens and layout
-run in Expo Go on Android and iOS. The integrated build now talks to the Express
-+ MySQL backend for auth, tasks, and profile; local task notifications are
+run in Expo Go on Android and iOS. The integrated build talks to the Express +
+MySQL backend for auth, tasks, and profile; local task notifications are
 scheduled in Expo Go, while the web preview can display the reminder control but
 cannot fire a notification. Android/Expo Go device screenshots can be added
 after the manual checklist in [`../testing-checklist.md`](../testing-checklist.md)

@@ -140,12 +140,12 @@ Completed:
   rejection)
 - MySQL schema applied locally with a verified pool connection
 - Documentation refreshed for the integrated full-stack architecture
+- All ten screenshots refreshed from the integrated full-stack build
 
 Remaining:
 
 - Manual Android/Expo Go test with a device/emulator, including native local
   notifications, camera, and gallery
-- Refreshed screenshots after integration
 - Final report and proposal PDF (needs student identity details)
 - Optional APK build with `eas.json` or local Gradle (build method to confirm)
 

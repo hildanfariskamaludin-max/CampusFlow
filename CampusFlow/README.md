@@ -103,8 +103,8 @@ matching screen so UI code stays organised by feature.
 
 ## Screenshots
 
-Captured from the web preview at a 390 × 844 mobile viewport (2× scale). The
-full-resolution files live in
+Refreshed from the integrated web preview (with the MySQL-backed demo account)
+at a 390 × 844 mobile viewport (2× scale). The full-resolution files live in
 [`../documentation/screenshots`](../documentation/screenshots).
 
 | Login | Register |
