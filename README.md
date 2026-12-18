@@ -2,8 +2,9 @@
 
 CampusFlow is a student academic task manager built as a mobile multi-platform
 project. The Expo React Native frontend is implemented in strict TypeScript with
-Expo Router and Redux Toolkit. The Express backend now provides database-backed
-authentication, task, and profile APIs; frontend API wiring is the next stage.
+Expo Router and Redux Toolkit, and is connected end-to-end to the Express +
+MySQL backend for authentication, tasks, and profile data. Session tokens,
+device-local avatars, and local reminder ids stay on the device.
 
 ## Application preview
 
@@ -51,10 +52,11 @@ environment files.
 - Expo Go
 - Expo Router (file-based routing)
 - Redux Toolkit + React Redux
-- `@react-native-async-storage/async-storage` (local task persistence)
+- `@react-native-async-storage/async-storage` (session, avatar map, reminder ids)
+- `expo-file-system` (copies picked avatars into the app document directory)
 - `expo-image-picker` (camera/gallery profile photo)
 - `expo-notifications` (local task reminders)
-- Axios
+- Axios (REST API client with Bearer JWT)
 
 **Backend**
 
@@ -95,7 +97,19 @@ npm install
 npm start
 ```
 
-Then scan the QR code with Expo Go. Press `w` for web, `a` for Android.
+Then scan the QR code with Expo Go. Press `w` for web, `a` for Android. The app
+needs the backend below running for login, tasks, and profile data.
+
+API base URL resolution in `CampusFlow/src/services/api.ts` is automatic:
+
+1. `EXPO_PUBLIC_API_URL` when set in `CampusFlow/.env`
+2. `http://localhost:5000/api` on web
+3. `http://<Expo dev host>:5000/api` in Expo Go, derived from `hostUri`
+4. `http://10.0.2.2:5000/api` on an Android emulator when the dev host is localhost
+
+If automatic discovery does not work on a physical device, create
+`CampusFlow/.env` from `.env.example` with your computer's LAN IP (for example
+`EXPO_PUBLIC_API_URL=http://192.168.1.10:5000/api`) and restart Expo.
 
 Run `npm run typecheck` inside `CampusFlow` to type-check the app with
 `tsc --noEmit`.
@@ -148,20 +162,25 @@ Available now:
 - `GET /api/profile`, `PATCH /api/profile`, and `PATCH /api/profile/password` -
   profile read/update and password change
 
-The frontend still uses local demo data until the API integration stages are
-done. The frontend can keep running without the backend in the meantime.
+The frontend consumes every endpoint above. Auth and tasks are loaded after
+sign-in, profile fields are refreshed through `/api/profile`, and task/profile
+mutations are sent to MySQL. The mobile app still needs the backend running;
+when it is unreachable, screens show an inline error or retry state. For web
+testing the API allows the local web origin; for a physical device, the phone
+and computer must share a network and the firewall must allow port `5000`.
 
-> On a physical device, `localhost` points to the phone. Use your computer's LAN
-> IP in `EXPO_PUBLIC_API_URL` when frontend API integration starts.
+> On a physical device, `localhost` points to the phone. Prefer the automatic
+> Expo dev-host detection, or set `EXPO_PUBLIC_API_URL` to your computer's LAN
+> IP in `CampusFlow/.env` and restart Expo.
 
 ## Environment files
 
 - Root `.env.example` - overview of every variable
 - `backend/.env.example` - server, MySQL, and JWT placeholders
-- `CampusFlow/.env.example` - Expo public API URL
+- `CampusFlow/.env.example` - optional Expo public API URL override
 
 Copy the examples to `.env` locally. Example files contain placeholders only;
-never commit real secrets.
+never commit real secrets. `CampusFlow/.env` is ignored by git.
 
 ## Scripts
 
@@ -193,29 +212,35 @@ npm test
 
 Latest results: frontend typecheck passed, `expo-doctor` reports 20/20, and both
 exports succeeded; backend tests pass 20/20 (auth, tasks, profile, validators,
-health, and smoke). The manual Android/Expo Go checklist is in
-[`documentation/testing-checklist.md`](documentation/testing-checklist.md).
+health, and smoke). A full-stack browser E2E run against the web export and live
+MySQL backend passed register -> task create/edit/finish/history delete ->
+profile update -> password change -> logout/login -> session reload, plus
+device-local avatar persistence across reload. The manual Android/Expo Go
+checklist is in [`documentation/testing-checklist.md`](documentation/testing-checklist.md).
 The final presentation walkthrough is in
 [`documentation/demo-script.md`](documentation/demo-script.md).
 
 ## Current status
 
 - Frontend: all ten screens implemented in strict TypeScript with Expo Router,
-  Redux Toolkit local state, and the shared blue-white theme. Login opens a local
-  demo session; registration and password change are UI previews. Profile photos
-  (camera/gallery + preview) are stored locally and never uploaded. Tasks and their
-  reminder ids are saved with AsyncStorage; task reminders are scheduled locally
-  with `expo-notifications` and cancelled when a task is finished or deleted.
-  Profile edits, avatar, and the demo session reset after an app reload. No API
-  calls are wired into the app yet. Expo Go is the primary target; an optional
-  browser preview is enabled for quick desktop checks.
+  Redux Toolkit, and the shared blue-white theme. Register, login, session
+  restore/refresh, logout, task CRUD/finish/delete, profile update, and password
+  change call the backend through Axios with Bearer JWT. The session is persisted
+  with AsyncStorage and cleared on logout or `401`. Tasks live in MySQL; local
+  reminder ids are mapped per user on the device and scheduled/cancelled with
+  `expo-notifications`. Avatars follow the approved device-local approach: the
+  picked image is copied into the app document directory on native (or kept as a
+  data URI on web) and mapped per account in AsyncStorage; nothing is uploaded.
+  Screens include loading, inline error, and retry states. Expo Go is the primary
+  target; an optional browser preview is enabled for quick desktop checks.
 - Backend: Express API with working `/api/health`, auth endpoints, task CRUD
   endpoints (`/api/tasks`), and profile/password endpoints (`/api/profile`),
   bcrypt password hashing, JWT middleware, per-user task ownership,
   finish/delete business rules, validators, and 20 passing tests.
 - Database: MySQL 8 schema applied locally (`users`, `tasks`, indexes, and
   foreign key) through executable migrations and a consolidated schema file.
-- Next stages: frontend integration for auth, tasks, and profile, then manual
-  Android/Expo Go testing and final deliverables.
+- Next stages: manual Android/Expo Go testing (native notifications, camera,
+  gallery), refreshed screenshots, final report/proposal PDF, and optional APK
+  once those deliverables are confirmed.
 
 See `documentation/development-roadmap.md` for the planned stages.

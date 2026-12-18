@@ -1,8 +1,11 @@
 # CampusFlow Backend
 
 REST API for the CampusFlow mobile application. Authentication, task, and
-profile endpoints plus the MySQL data layer are implemented. The frontend still
-runs on local demo data until API integration is done.
+profile endpoints plus the MySQL data layer are implemented, and the Expo
+frontend calls them for all account, task, and profile flows. The mobile app
+keeps its session, device-local avatar, and local reminder ids on the device;
+`avatarUrl` is supported by the API but not sent by the app (avatars follow the
+approved device-local approach).
 
 ## Stack
 
@@ -339,10 +342,13 @@ passing**.
 - Delivered: database pool, `/api/health`, auth register/login/me, bcrypt
   hashing, JWT middleware and token verification, task CRUD scoped to the
   signed-in user, finish/delete business rules, profile read/update, password
-  change, validators, and tests.
-- Planned: frontend API integration for auth, tasks, and profile; avatar storage
-  approach for the mobile app.
-- The frontend still uses local demo data until the integration stages are done.
+  change, validators, and 20 passing tests.
+- Frontend integration is complete: the Expo app consumes `/api/auth`,
+  `/api/tasks`, and `/api/profile` with Bearer JWT. Session/token, local avatar,
+  and reminder ids are device-side concerns; MySQL stores user, task, and profile
+  fields.
+- Remaining project work is manual Android/Expo Go verification, refreshed
+  screenshots, the final report/proposal PDF, and an optional APK build.
 
 ## Security notes
 

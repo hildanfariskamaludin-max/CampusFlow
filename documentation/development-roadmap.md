@@ -1,8 +1,8 @@
 # Development Roadmap
 
-> The UAS prototype started as a frontend local-state app. The MySQL schema and
-> backend auth, task, and profile APIs are now implemented; frontend API wiring
-> remains planned.
+> The UAS project started as a frontend local-state prototype. The MySQL schema,
+> backend auth/task/profile APIs, and frontend API integration are now complete.
+> Remaining work is manual Android/Expo Go verification and final deliverables.
 
 ## Stage 0 - Initialization (delivered)
 
@@ -23,6 +23,8 @@ Exit criteria: frontend and backend both start independently; no feature logic.
 - CampusFlow theme tokens applied consistently
 - Reusable feature components such as `TaskForm`, `ReminderPicker`, and
   `PhotoPickerDialog`
+- Shared `LoadingState` and `FormMessage` feedback components added during
+  integration
 
 Exit criteria: visual language agreed and reusable components documented.
 
@@ -32,14 +34,14 @@ Exit criteria: visual language agreed and reusable components documented.
 - Ten screens: Login, Register, Home, Create Task, Task Detail, Edit Task,
   History, Profile, Edit Profile, and Change Password
 - Redux Toolkit state for auth, tasks, and profile
-- Local task CRUD, Finish -> History, and delete from History
-- AsyncStorage task persistence
+- Local task CRUD, Finish -> History, and delete from History (later replaced by
+  API-backed thunks in Stages 4-6)
 - Local reminders (H-3, H-2, H-1, H-1 hour, and none)
 - Camera/gallery avatar selection
 - Optional web preview for desktop checks
 
-Exit criteria: every planned route is reachable, the main task flow works
-locally, and the app runs in Expo Go.
+Exit criteria: every planned route is reachable, the main task flow works, and
+the app runs in Expo Go.
 
 ## Stage 3 - Database (delivered)
 
@@ -54,7 +56,7 @@ Delivered:
 Exit criteria met: schema applied locally and connection verified by the startup
 check and `/api/health`.
 
-## Stage 4 - Authentication integration (in progress)
+## Stage 4 - Authentication integration (delivered)
 
 Delivered (backend):
 
@@ -63,14 +65,20 @@ Delivered (backend):
 - Integration and validator tests (included in the passing backend suite)
 - Gmail-only registration matching the frontend form
 
-Remaining (frontend):
+Delivered (frontend):
 
-- Replace the demo session with `authService` and token persistence
-- Guarded navigation between auth and main route groups
+- `authService` calls real register/login/me endpoints
+- `{ token, user }` persisted under `campusflow.session.v1` in AsyncStorage
+- Axios request interceptor attaches `Authorization: Bearer <token>`
+- Startup boot gate restores the cached session and refreshes it with `/me`
+- Logout and protected-endpoint `401` clear the session, tasks, profile, and
+  local reminder mappings
+- Login/Register screens show loading and API error banners
 
-Exit criteria: a user can register, sign in, and stay signed in after restart.
+Exit criteria met: a user can register, sign in, stay signed in after restart,
+and sign out cleanly.
 
-## Stage 5 - Task API integration (in progress)
+## Stage 5 - Task API integration (delivered)
 
 Delivered (backend):
 
@@ -79,15 +87,21 @@ Delivered (backend):
 - Finish endpoint (idempotent), active-only editing, finished-only deletion
 - Integration tests for CRUD, validation, business rules, and user isolation
 
-Remaining (frontend):
+Delivered (frontend):
 
-- Replace local task state with `taskService` API calls
-- Loading, empty, and error states
-- Keep local notification ids device-side while tasks live in MySQL
+- `taskService` replaces the local task prototype; tasks are loaded from MySQL
+- All task CRUD/finish/delete flows are Redux async thunks with session guards
+- Loading, inline error, retry, and disabled-submit states on Home, History,
+  Task Detail, Add Task, and Edit Task
+- Reminder ids stay device-side in `campusflow.reminders.v1` keyed by user and
+  task; fetch schedules missing reminders for active tasks, edits reschedule,
+  finish/delete cancel, logout/`401` cancels all and clears mappings
+- Removed `useTaskPersistence`, `taskPersistence`, and `demoData`
 
-Exit criteria: a user can manage only their own tasks through the API.
+Exit criteria met: a user can manage only their own tasks through the API, with
+local reminders synchronized around task mutations.
 
-## Stage 6 - Profile API integration (in progress)
+## Stage 6 - Profile API integration (delivered)
 
 Delivered (backend):
 
@@ -96,13 +110,22 @@ Delivered (backend):
 - `avatarUrl` field support in the API
 - Integration tests for profile and password flows
 
-Remaining (frontend):
+Delivered (frontend):
 
-- Connect `profileService` and persist profile data in the app
-- Avatar persistence approach (device-local vs backend upload) still to decide
-- Logout flow that clears the stored session
+- `profileService` calls real `GET/PATCH /api/profile` and
+  `PATCH /api/profile/password`
+- `useProfileSync` refreshes MySQL profile fields and loads the device avatar
+  after sign-in/restore; updated user is synced to auth/session storage
+- Edit Profile and Change Password show loading, inline API error messages, and
+  success states; wrong current password stays an inline `400` error
+- Avatar decision: **device-local per account** (AsyncStorage map
+  `campusflow.avatars.v1`; native images copied to `Paths.document/avatars/` via
+  `expo-file-system`; web stored as data URI). Not uploaded to MySQL.
+- Logout clears the stored session and local data; existing JWT remains valid
+  after email/password changes
 
-Exit criteria: profile updates persist across devices and logout clears the session.
+Exit criteria met: profile fields persist in MySQL across sign-ins/devices,
+avatar persists locally per account, and logout clears the session.
 
 ## Stage 7 - Quality and delivery (in progress)
 
@@ -111,18 +134,20 @@ Completed:
 - Strict TypeScript typecheck
 - `expo-doctor` 20/20
 - Web and Android export verification
-- Screenshots of all ten screens
 - Backend tests 20/20 (auth, tasks, profile, validators, health, and smoke)
+- Full-stack browser E2E against the web export + live backend (auth, tasks,
+  history, profile, password, session reload, avatar persistence, old password
+  rejection)
 - MySQL schema applied locally with a verified pool connection
-- Demo script (`documentation/demo-script.md`)
+- Documentation refreshed for the integrated full-stack architecture
 
 Remaining:
 
-- Stage 4-6 frontend API integration (auth, tasks, profile)
-- Manual Android/Expo Go test, including local notifications
+- Manual Android/Expo Go test with a device/emulator, including native local
+  notifications, camera, and gallery
 - Refreshed screenshots after integration
-- Final report and proposal PDF
-- Optional APK build with `eas.json`
+- Final report and proposal PDF (needs student identity details)
+- Optional APK build with `eas.json` or local Gradle (build method to confirm)
 
 ## Working agreement
 

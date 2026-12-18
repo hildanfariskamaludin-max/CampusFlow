@@ -21,7 +21,7 @@ The backend and database are **siblings** of the mobile app, not children of it.
 ```
 CampusFlow/
 ├── app/               # Expo Router file-based routes
-│   ├── _layout.tsx    # Redux provider, auth redirect, notification listener
+│   ├── _layout.tsx    # Redux provider, session boot/restore, auth redirect, sync hooks, notification listener
 │   ├── (auth)/        # login, register
 │   ├── (tabs)/        # Home, Create Task, History
 │   ├── tasks/         # task detail and edit
@@ -32,28 +32,28 @@ CampusFlow/
 │   └── fonts/         # Custom font files (empty for now)
 ├── src/
 │   ├── components/
-│   │   ├── common/    # Shared presentational components
+│   │   ├── common/    # Shared presentational components (headers, dialogs, FormMessage, LoadingState, ...)
 │   │   ├── buttons/   # Button variants
 │   │   ├── inputs/    # Text and date/time inputs
-│   │   └── cards/     # Task card
+│   │   └── cards/     # Task card, menu row
 │   ├── features/
 │   │   ├── auth/
 │   │   │   ├── screens/
 │   │   │   └── components/
 │   │   ├── tasks/
 │   │   │   ├── screens/
-│   │   │   ├── components/   # TaskForm, ReminderPicker
-│   │   │   └── services/
+│   │   │   └── components/   # TaskForm, ReminderPicker
 │   │   └── profile/
 │   │       ├── screens/
 │   │       └── components/   # PhotoPickerDialog
-│   ├── services/      # API client + local notification service
-│   ├── store/         # Redux Toolkit store and slices
-│   ├── hooks/         # Reusable custom hooks
-│   ├── constants/     # Routes, demo data, reminder options
+│   ├── services/      # api, authService, taskService, profileService, session/avatar/reminder storage, notification service
+│   ├── store/         # Redux Toolkit store and slices with API async thunks
+│   ├── hooks/         # useStatusBar, useTaskSync, useProfileSync, typed Redux hooks
+│   ├── constants/     # Route paths and reminder options (demo data removed)
 │   ├── types/         # Shared domain models and icon names
 │   ├── utils/         # Date, reminder, formatting, validation helpers
 │   └── theme/         # Colors, typography, spacing, radius, shadows
+├── .env.example       # Optional EXPO_PUBLIC_API_URL override
 ├── app.json           # Expo configuration
 ├── tsconfig.json      # Strict TypeScript configuration
 ├── package.json
@@ -66,11 +66,16 @@ Why each folder exists:
 - **assets/** - static files bundled by Metro; grouped by type.
 - **components/** - design-system building blocks with no business logic.
 - **features/** - one folder per domain, colocated screens/components/services.
-- **services/** - HTTP endpoint maps and native notification scheduling.
-- **store/** - Redux Toolkit setup; `slices/` mirrors the feature domains, and
-  `taskPersistence.ts` saves tasks/reminder ids to AsyncStorage.
-- **hooks/** - shared behaviour such as status-bar styling and typed Redux hooks.
-- **constants/** - route names, demo data, and reminder options.
+- **services/** - Axios API client and typed service clients (`authService`,
+  `taskService`, `profileService`), device storage helpers (`sessionStorage`,
+  `avatarStorage`, `reminderStorage`), and local notification scheduling.
+- **store/** - Redux Toolkit setup; `slices/` mirrors the feature domains and
+  holds API async thunks for auth, tasks, and profile. Device storage keys:
+  `campusflow.session.v1` (session), `campusflow.avatars.v1` (per-user avatar
+  URI), and `campusflow.reminders.v1` (per-user task reminder ids).
+- **hooks/** - shared behaviour such as status-bar styling, typed Redux hooks,
+  and `useTaskSync` / `useProfileSync` that load account data after sign-in.
+- **constants/** - route names and reminder options.
 - **types/** - domain models shared by screens, slices, and services.
 - **utils/** - formatting, validation, and date/reminder helpers with no React dependency.
 - **theme/** - single source of truth for visual tokens.
@@ -97,7 +102,7 @@ backend/
 └── README.md
 ```
 
-Request flow (auth, tasks, and profile are implemented):
+Request flow (auth, tasks, and profile are implemented and consumed by the app):
 
 ```
 request -> routes -> middleware/validators -> controllers -> services -> models -> MySQL
