@@ -108,9 +108,7 @@ API base URL resolution in `CampusFlow/src/services/api.ts` is automatic:
 3. `http://<Expo dev host>:5000/api` in Expo Go, derived from `hostUri`
 4. `http://10.0.2.2:5000/api` on an Android emulator when the dev host is localhost
 
-If automatic discovery does not work on a physical device, create
-`CampusFlow/.env` from `.env.example` with your computer's LAN IP (for example
-`EXPO_PUBLIC_API_URL=http://192.168.1.10:5000/api`) and restart Expo.
+If automatic discovery does not work on a physical device, ensure both phone and PC are connected to the same Wi-Fi network without AP isolation, or run via Expo Go with automatic host detection.
 
 Run `npm run typecheck` inside `CampusFlow` to type-check the app with
 `tsc --noEmit`.

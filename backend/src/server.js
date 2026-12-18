@@ -18,7 +18,7 @@ if (!environment.jwt.secret) {
   console.warn('[CampusFlow API] JWT_SECRET is not configured; auth endpoints will fail');
 }
 
-const server = app.listen(environment.port, () => {
+const server = app.listen(environment.port, '0.0.0.0', () => {
   console.log(
     `[CampusFlow API] running in ${environment.nodeEnv} mode on http://localhost:${environment.port}${environment.apiPrefix}`
   );

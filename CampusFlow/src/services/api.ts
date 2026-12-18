@@ -12,20 +12,19 @@ import { clearStoredSession, getStoredToken } from './sessionStorage';
  *    reaches the computer on the same Wi-Fi network automatically.
  */
 function resolveBaseUrl(): string {
-  const configured = process.env.EXPO_PUBLIC_API_URL?.trim();
-  if (configured) return configured.replace(/\/+$/, '');
-
   if (Platform.OS === 'web') return 'http://localhost:5000/api';
 
   const hostUri = Constants.expoConfig?.hostUri;
   const host = hostUri?.replace(/^[a-z]+:\/\//i, '').split(':')[0];
   if (host) {
-    // Android emulators reach the host machine through 10.0.2.2.
     if (Platform.OS === 'android' && (host === 'localhost' || host === '127.0.0.1')) {
       return 'http://10.0.2.2:5000/api';
     }
     return `http://${host}:5000/api`;
   }
+
+  const configured = process.env.EXPO_PUBLIC_API_URL?.trim();
+  if (configured) return configured.replace(/\/+$/, '');
 
   return 'http://localhost:5000/api';
 }
