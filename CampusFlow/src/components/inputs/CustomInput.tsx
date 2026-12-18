@@ -152,8 +152,7 @@ const styles = StyleSheet.create({
     paddingVertical: spacing.md,
   },
   fieldFocused: {
-    borderColor: colors.borderFocus,
-    backgroundColor: colors.white,
+    backgroundColor: colors.input,
   },
   fieldError: {
     borderColor: colors.primary,
