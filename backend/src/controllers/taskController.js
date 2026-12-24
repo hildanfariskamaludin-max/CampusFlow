@@ -3,8 +3,10 @@ import {
   deleteTask,
   finishTask,
   getTask,
+  getTaskAttachment,
   listTasks,
   updateTask,
+  uploadTaskAttachment,
 } from '../services/taskService.js';
 import {
   parseTaskId,
@@ -55,6 +57,29 @@ export async function update(req, res) {
     success: true,
     message: 'Task updated successfully',
     data: { task },
+  });
+}
+
+export async function uploadAttachment(req, res) {
+  const taskId = parseTaskId(req.params.id);
+  const task = await uploadTaskAttachment(taskId, req.user.id, req.file);
+
+  res.status(200).json({
+    success: true,
+    message: 'Task attachment uploaded successfully',
+    data: { task },
+  });
+}
+
+export async function attachment(req, res, next) {
+  const taskId = parseTaskId(req.params.id);
+  const file = await getTaskAttachment(taskId, req.user.id);
+
+  res.setHeader('Content-Type', file.mimeType);
+  res.setHeader('Content-Disposition', `inline; filename="${file.filename}"`);
+  res.setHeader('Cache-Control', 'private, no-store');
+  res.sendFile(file.path, (error) => {
+    if (error) next(error);
   });
 }
 

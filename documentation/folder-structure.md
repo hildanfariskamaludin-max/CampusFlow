@@ -87,15 +87,16 @@ backend/
 ├── src/
 │   ├── config/        # environment.js, database.js (lazy MySQL pool)
 │   ├── controllers/   # authController.js, taskController.js, profileController.js
-│   ├── middleware/    # authMiddleware.js (JWT), errorMiddleware.js
+│   ├── middleware/    # authMiddleware.js (JWT), uploadMiddleware.js, errorMiddleware.js
 │   ├── models/        # User.js, Task.js (implemented)
 │   ├── routes/        # authRoutes.js, taskRoutes.js, profileRoutes.js
-│   ├── services/      # authService.js, taskService.js, profileService.js
+│   ├── services/      # authService.js, taskService.js, attachmentStorage.js, profileService.js
 │   ├── validators/    # authValidator.js, taskValidator.js, profileValidator.js
 │   ├── utils/         # AppError.js, token.js
 │   ├── app.js         # Express app, /api/health, route mounting
 │   └── server.js      # DB startup check + HTTP listener
-├── tests/             # smoke, auth/task/profile integration, validator units
+├── tests/             # smoke, auth/task/profile/attachment integration, validator units
+├── uploads/           # runtime task attachments (ignored by git; auto-created)
 ├── .env.example
 ├── .gitignore
 ├── package.json
@@ -117,7 +118,7 @@ Why each folder exists:
 - **controllers/** - translate HTTP in/out, delegate to services.
 - **services/** - reusable business rules, independent of Express.
 - **models/** - table definitions and data access.
-- **middleware/** - cross-cutting concerns (auth, errors).
+- **middleware/** - cross-cutting concerns (auth, upload parsing, errors).
 - **utils/** - logging, response formatting, helpers.
 - **tests/** - unit and integration tests.
 
@@ -125,9 +126,9 @@ Why each folder exists:
 
 ```
 database/
-├── migrations/        # 001_create_users.sql, 002_create_tasks.sql
+├── migrations/        # 001_create_users.sql, 002_create_tasks.sql, 003_create_notifications.sql, 004_add_task_attachment.sql
 ├── seeds/             # seed.sql (empty by design)
-├── schema/            # campusflow_schema.sql (executable consolidated schema)
+├── schema/            # schema.sql (executable consolidated schema)
 └── README.md
 ```
 

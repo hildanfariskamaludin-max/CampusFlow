@@ -8,10 +8,9 @@ const envPath = path.resolve(currentDir, '../../.env');
 
 dotenv.config({ path: envPath, quiet: true });
 
-/**
- * Centralised environment configuration.
- * Values come from backend/.env; process environment variables take precedence.
- */
+const maxUploadSizeMb = Math.max(1, Number(process.env.UPLOAD_MAX_FILE_SIZE_MB) || 2);
+
+
 const environment = {
   nodeEnv: process.env.NODE_ENV || 'development',
   port: Number(process.env.PORT) || 5000,
@@ -26,6 +25,11 @@ const environment = {
   jwt: {
     secret: process.env.JWT_SECRET || '',
     expiresIn: process.env.JWT_EXPIRES_IN || '1d',
+  },
+  uploads: {
+    directory: path.resolve(currentDir, '../../', process.env.UPLOAD_DIR || 'uploads'),
+    maxFileSizeMb: maxUploadSizeMb,
+    maxFileSizeBytes: maxUploadSizeMb * 1024 * 1024,
   },
 };
 

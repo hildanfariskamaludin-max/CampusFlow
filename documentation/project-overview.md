@@ -37,16 +37,19 @@ Included and working:
 - Shared blue-white design system
 - Expo Go target and optional web preview
 - Backend auth API (`/api/auth/register`, `/api/auth/login`, `/api/auth/me`),
-  task API (`/api/tasks`), profile API (`/api/profile`, `/api/profile/password`),
-  bcrypt password hashing, JWT middleware, per-user ownership, validators, and
-  `/api/health`
-- MySQL 8 schema (`users`, `tasks`, indexes, foreign key) and 20 passing backend
-  tests
+  task API (`/api/tasks`), owner-scoped task attachment API
+  (`POST/GET /api/tasks/:id/attachment`), profile API (`/api/profile`,
+  `/api/profile/password`), bcrypt password hashing, JWT middleware, per-user
+  ownership, validators, and `/api/health`
+- MySQL 8 schema (`users`, `tasks` with `attachment_url`, `notifications`,
+  indexes, foreign keys) and 25 passing backend tests
 
 Intentional limitations:
 
 - Avatars are local to each device/account (approved product decision); they are
   not synced across devices or stored in the API.
+- The task attachment upload/download API is backend-ready for Tugas 2; the
+  mobile UI does not yet pick or display task attachments.
 - The web preview cannot schedule native local notifications; reminder controls
   and saved preferences remain visible and degrade safely.
 - Manual Android/Expo Go verification of native notifications, camera, and
@@ -71,7 +74,7 @@ Intentional limitations:
 +--------------+---------------+
                | mysql2 (connected)
 +--------------v---------------+
-| MySQL                        |  users, tasks
+| MySQL                        |  users, tasks, notifications
 +------------------------------+
 ```
 
@@ -138,11 +141,13 @@ Purple and violet tones are intentionally excluded from the palette.
   wired to the backend; session restoration, loading/error/retry states, local
   reminder sync, and device-local avatars are implemented. Removed the old local
   task prototype files (`useTaskPersistence`, `taskPersistence`, `demoData`).
-- Backend: Express API with `/api/health`, auth register/login/me, task CRUD
-  endpoints scoped to the signed-in user, profile/password endpoints, bcrypt
-  hashing, JWT middleware, validators, and 20 passing tests.
-- Database: MySQL 8 `campusflow` database applied locally with `users` and
-  `tasks` tables, indexes, and foreign key from executable migrations.
+- Backend: Express API with `/api/health`, auth register/login/me/logout, task
+  CRUD endpoints scoped to the signed-in user, owner-scoped task attachment
+  endpoints, profile/password endpoints, bcrypt hashing, JWT middleware,
+  validators, and 26 passing tests.
+- Database: MySQL 8 `campusflow` database applied locally with `users`, `tasks`,
+  and `notifications` tables, indexes, and foreign keys from executable
+  migrations.
 - Verification: frontend `npm run typecheck` passes, `npx expo-doctor` reports
   20/20, web/Android exports succeed, backend `npm test` passes 20/20 with MySQL
   running, and a full-stack browser E2E scenario passed against the web export +

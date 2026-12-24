@@ -1,8 +1,6 @@
 import environment from '../config/environment.js';
 
-/**
- * Generic 404 and error handlers for the API.
- */
+
 export function notFoundHandler(req, res) {
   res.status(404).json({
     success: false,
@@ -10,7 +8,7 @@ export function notFoundHandler(req, res) {
   });
 }
 
-// eslint-disable-next-line no-unused-vars
+
 export function errorHandler(err, req, res, next) {
   const statusCode = Number.isInteger(err.statusCode) ? err.statusCode : 500;
 

@@ -2,11 +2,7 @@ import mysql from 'mysql2/promise';
 
 import environment from './environment.js';
 
-/**
- * MySQL connection pool factory.
- *
- * The pool is created lazily the first time getPool() is called.
- */
+
 let pool = null;
 
 export function getPool() {

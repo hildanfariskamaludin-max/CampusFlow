@@ -159,3 +159,26 @@ test('GET /api/auth/me requires a valid bearer token', async () => {
   const invalidToken = await callApi('/auth/me', { token: 'not-a-valid-token' });
   assert.equal(invalidToken.status, 401);
 });
+
+test('POST /api/auth/logout revokes the current token', async () => {
+  const { email, response: registered } = await registerUser('logout');
+  const token = registered.body.data.token;
+
+  const logout = await callApi('/auth/logout', { method: 'POST', token });
+  assert.equal(logout.status, 200);
+  assert.equal(logout.body.message, 'Logout successful');
+
+  const revokedMe = await callApi('/auth/me', { token });
+  assert.equal(revokedMe.status, 401);
+  assert.match(revokedMe.body.message, /revoked/i);
+
+  const login = await callApi('/auth/login', {
+    method: 'POST',
+    body: { email, password: 'secret123' },
+  });
+  assert.equal(login.status, 200);
+
+  const freshMe = await callApi('/auth/me', { token: login.body.data.token });
+  assert.equal(freshMe.status, 200);
+  assert.equal(freshMe.body.data.user.email, email);
+});

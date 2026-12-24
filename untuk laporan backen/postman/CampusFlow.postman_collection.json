@@ -1,0 +1,1051 @@
+{
+  "info": {
+    "_postman_id": "c4a1108e-6a4e-4f1e-9b2a-202612240001",
+    "name": "CampusFlow Backend - Pengujian Lengkap",
+    "description": "Collection pengujian endpoint CampusFlow: health check, autentikasi, logout dan revokasi token, CRUD tugas, upload multimedia owner-scoped, kasus negatif, profil, dan validasi input. Jalankan folder secara berurutan atau gunakan Collection Runner.",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "item": [
+    {
+      "name": "00 - Health Check",
+      "description": "Memastikan API berjalan dan koneksi database MySQL aktif.",
+      "item": [
+        {
+          "name": "Health Check",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": "{{baseUrl}}/health"
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status 200 OK', () => pm.response.to.have.status(200));",
+                  "const body = pm.response.json();",
+                  "pm.test('API dan database terhubung', () => {",
+                  "  pm.expect(body.success).to.eql(true);",
+                  "  pm.expect(body.data.database).to.eql('connected');",
+                  "});"
+                ]
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "01 - Autentikasi dan Kasus Negatif Auth",
+      "description": "Register, login valid, login gagal, request tanpa token, token tidak valid, dan register akun pembanding.",
+      "item": [
+        {
+          "name": "Register Akun Utama",
+          "request": {
+            "method": "POST",
+            "header": [],
+            "url": "{{baseUrl}}/auth/register",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"fullName\": \"Postman Owner\",\n  \"email\": \"{{cfOwnerEmail}}\",\n  \"password\": \"{{cfOwnerPassword}}\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status 201 Created', () => pm.response.to.have.status(201));",
+                  "const body = pm.response.json();",
+                  "pm.test('Akun utama dan token berhasil dibuat', () => {",
+                  "  pm.expect(body.success).to.eql(true);",
+                  "  pm.expect(body.data.token).to.be.a('string').and.not.empty;",
+                  "  pm.expect(body.data.user.email).to.eql(pm.collectionVariables.get('cfOwnerEmail'));",
+                  "});",
+                  "pm.collectionVariables.set('cfOwnerToken', body.data.token);",
+                  "pm.collectionVariables.set('cfOwnerUserId', body.data.user.id);",
+                  "pm.collectionVariables.set('cfOwnerEmail', body.data.user.email);"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Login Akun Utama (Valid)",
+          "request": {
+            "method": "POST",
+            "header": [],
+            "url": "{{baseUrl}}/auth/login",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"email\": \"{{cfOwnerEmail}}\",\n  \"password\": \"{{cfOwnerPassword}}\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status 200 OK', () => pm.response.to.have.status(200));",
+                  "const body = pm.response.json();",
+                  "pm.test('Login valid mengembalikan token', () => {",
+                  "  pm.expect(body.success).to.eql(true);",
+                  "  pm.expect(body.data.token).to.be.a('string').and.not.empty;",
+                  "});",
+                  "pm.collectionVariables.set('cfOwnerToken', body.data.token);"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Login Gagal - Password Salah",
+          "request": {
+            "method": "POST",
+            "header": [],
+            "url": "{{baseUrl}}/auth/login",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"email\": \"{{cfOwnerEmail}}\",\n  \"password\": \"PasswordSalah123\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status 401 Unauthorized', () => pm.response.to.have.status(401));",
+                  "const body = pm.response.json();",
+                  "pm.test('Login ditolak dengan pesan yang sesuai', () => {",
+                  "  pm.expect(body.success).to.eql(false);",
+                  "  pm.expect(body.message).to.eql('Invalid email or password');",
+                  "});"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Request Tanpa Token - GET Tasks",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": "{{baseUrl}}/tasks"
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status 401 Unauthorized', () => pm.response.to.have.status(401));",
+                  "const body = pm.response.json();",
+                  "pm.test('Akses tanpa token ditolak', () => {",
+                  "  pm.expect(body.success).to.eql(false);",
+                  "  pm.expect(body.message).to.eql('Authentication required');",
+                  "});"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Request Tanpa Token - GET Profile",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": "{{baseUrl}}/profile"
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status 401 Unauthorized', () => pm.response.to.have.status(401));",
+                  "const body = pm.response.json();",
+                  "pm.test('Akses profil tanpa token ditolak', () => {",
+                  "  pm.expect(body.success).to.eql(false);",
+                  "  pm.expect(body.message).to.eql('Authentication required');",
+                  "});"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Request Token Tidak Valid - GET Auth Me",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{cfInvalidToken}}",
+                "type": "text"
+              }
+            ],
+            "url": "{{baseUrl}}/auth/me"
+          },
+          "event": [
+            {
+              "listen": "prerequest",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.collectionVariables.set('cfInvalidToken', ['token', 'tidak', 'valid'].join('.'));"
+                ]
+              }
+            },
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status 401 Unauthorized', () => pm.response.to.have.status(401));",
+                  "const body = pm.response.json();",
+                  "pm.test('Token tidak valid ditolak', () => {",
+                  "  pm.expect(body.success).to.eql(false);",
+                  "  pm.expect(body.message).to.eql('Invalid authentication token');",
+                  "});"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Register Akun Lain",
+          "request": {
+            "method": "POST",
+            "header": [],
+            "url": "{{baseUrl}}/auth/register",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"fullName\": \"Postman Other\",\n  \"email\": \"{{cfOtherEmail}}\",\n  \"password\": \"{{cfOtherPassword}}\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status 201 Created', () => pm.response.to.have.status(201));",
+                  "const body = pm.response.json();",
+                  "pm.test('Akun pembanding dan token berhasil dibuat', () => {",
+                  "  pm.expect(body.success).to.eql(true);",
+                  "  pm.expect(body.data.token).to.be.a('string').and.not.empty;",
+                  "  pm.expect(body.data.user.email).to.eql(pm.collectionVariables.get('cfOtherEmail'));",
+                  "});",
+                  "pm.collectionVariables.set('cfOtherToken', body.data.token);",
+                  "pm.collectionVariables.set('cfOtherUserId', body.data.user.id);",
+                  "pm.collectionVariables.set('cfOtherEmail', body.data.user.email);"
+                ]
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "02 - Manajemen Tugas (Akun Utama)",
+      "description": "CRUD tugas menggunakan token akun utama.",
+      "item": [
+        {
+          "name": "Membuat Tugas",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{cfOwnerToken}}",
+                "type": "text"
+              }
+            ],
+            "url": "{{baseUrl}}/tasks",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"subject\": \"Mobile Multi Platform\",\n  \"date\": \"2026-12-25\",\n  \"time\": \"09:30\",\n  \"notes\": \"Belajar REST API dan pengujian Postman\",\n  \"reminder\": \"twoDays\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status 201 Created', () => pm.response.to.have.status(201));",
+                  "const body = pm.response.json();",
+                  "pm.test('Tugas aktif berhasil dibuat', () => {",
+                  "  pm.expect(body.success).to.eql(true);",
+                  "  pm.expect(body.data.task.subject).to.eql('Mobile Multi Platform');",
+                  "  pm.expect(body.data.task.status).to.eql('active');",
+                  "  pm.expect(body.data.task.reminder).to.eql('twoDays');",
+                  "});",
+                  "pm.collectionVariables.set('cfTaskId', body.data.task.id);"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Daftar Tugas",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{cfOwnerToken}}",
+                "type": "text"
+              }
+            ],
+            "url": "{{baseUrl}}/tasks"
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status 200 OK', () => pm.response.to.have.status(200));",
+                  "const body = pm.response.json();",
+                  "pm.test('Daftar tugas memuat tugas milik akun utama', () => {",
+                  "  const tasks = body.data.tasks;",
+                  "  pm.expect(tasks).to.be.an('array');",
+                  "  const found = tasks.some((task) => String(task.id) === String(pm.collectionVariables.get('cfTaskId')));",
+                  "  pm.expect(found).to.eql(true);",
+                  "});"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Detail Tugas",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{cfOwnerToken}}",
+                "type": "text"
+              }
+            ],
+            "url": "{{baseUrl}}/tasks/{{cfTaskId}}"
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status 200 OK', () => pm.response.to.have.status(200));",
+                  "const body = pm.response.json();",
+                  "pm.test('Detail tugas sesuai dengan tugas yang dibuat', () => {",
+                  "  pm.expect(String(body.data.task.id)).to.eql(String(pm.collectionVariables.get('cfTaskId')));",
+                  "  pm.expect(body.data.task.subject).to.eql('Mobile Multi Platform');",
+                  "});"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Ubah Tugas",
+          "request": {
+            "method": "PATCH",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{cfOwnerToken}}",
+                "type": "text"
+              }
+            ],
+            "url": "{{baseUrl}}/tasks/{{cfTaskId}}",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"subject\": \"Mobile Multi Platform (Revisi)\",\n  \"notes\": \"Materi REST API dan Postman\",\n  \"reminder\": \"threeDays\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status 200 OK', () => pm.response.to.have.status(200));",
+                  "const body = pm.response.json();",
+                  "pm.test('Perubahan tugas tersimpan', () => {",
+                  "  pm.expect(body.data.task.subject).to.eql('Mobile Multi Platform (Revisi)');",
+                  "  pm.expect(body.data.task.reminder).to.eql('threeDays');",
+                  "});"
+                ]
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "03 - Hak Akses dan Data Akun Lain",
+      "description": "Memastikan akun lain tidak dapat melihat, mengubah, atau menghapus tugas milik akun utama.",
+      "item": [
+        {
+          "name": "Akses Data Akun Lain - Detail Tugas",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{cfOtherToken}}",
+                "type": "text"
+              }
+            ],
+            "url": "{{baseUrl}}/tasks/{{cfTaskId}}"
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status 404 Not Found', () => pm.response.to.have.status(404));",
+                  "const body = pm.response.json();",
+                  "pm.test('Detail tugas akun lain ditolak', () => {",
+                  "  pm.expect(body.success).to.eql(false);",
+                  "  pm.expect(body.message).to.eql('Task not found');",
+                  "});"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Akses Data Akun Lain - Ubah Tugas",
+          "request": {
+            "method": "PATCH",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{cfOtherToken}}",
+                "type": "text"
+              }
+            ],
+            "url": "{{baseUrl}}/tasks/{{cfTaskId}}",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"subject\": \"Dicoba Diubah Akun Lain\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status 404 Not Found', () => pm.response.to.have.status(404));",
+                  "const body = pm.response.json();",
+                  "pm.test('Ubah tugas akun lain ditolak', () => {",
+                  "  pm.expect(body.success).to.eql(false);",
+                  "  pm.expect(body.message).to.eql('Task not found');",
+                  "});"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Akses Data Akun Lain - Hapus Tugas",
+          "request": {
+            "method": "DELETE",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{cfOtherToken}}",
+                "type": "text"
+              }
+            ],
+            "url": "{{baseUrl}}/tasks/{{cfTaskId}}"
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status 404 Not Found', () => pm.response.to.have.status(404));",
+                  "const body = pm.response.json();",
+                  "pm.test('Hapus tugas akun lain ditolak', () => {",
+                  "  pm.expect(body.success).to.eql(false);",
+                  "  pm.expect(body.message).to.eql('Task not found');",
+                  "});"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Daftar Tugas Akun Lain",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{cfOtherToken}}",
+                "type": "text"
+              }
+            ],
+            "url": "{{baseUrl}}/tasks"
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status 200 OK', () => pm.response.to.have.status(200));",
+                  "const body = pm.response.json();",
+                  "pm.test('Daftar tugas akun lain tidak memuat tugas akun utama', () => {",
+                  "  pm.expect(body.data.tasks).to.be.an('array');",
+                  "  pm.expect(body.data.tasks.length).to.eql(0);",
+                  "});"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Detail Tugas Owner Setelah Percobaan Akses Lain",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{cfOwnerToken}}",
+                "type": "text"
+              }
+            ],
+            "url": "{{baseUrl}}/tasks/{{cfTaskId}}"
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status 200 OK', () => pm.response.to.have.status(200));",
+                  "const body = pm.response.json();",
+                  "pm.test('Tugas akun utama tidak berubah', () => {",
+                  "  pm.expect(body.data.task.subject).to.eql('Mobile Multi Platform (Revisi)');",
+                  "  pm.expect(body.data.task.notes).to.eql('Materi REST API dan Postman');",
+                  "});"
+                ]
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "04 - Lampiran Tugas",
+      "description": "Upload multimedia owner-scoped dengan validasi akses.",
+      "item": [
+        {
+          "name": "Upload Lampiran Valid (Owner)",
+          "request": {
+            "method": "POST",
+            "header": [],
+            "url": "{{baseUrl}}/tasks/{{cfTaskId}}/attachment",
+            "body": {
+              "mode": "formdata",
+              "formdata": [
+                {
+                  "key": "attachment",
+                  "type": "file",
+                  "src": "../erd.png"
+                }
+              ]
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status 200 OK', () => pm.response.to.have.status(200));",
+                  "const body = pm.response.json();",
+                  "pm.test('Lampiran berhasil tersimpan', () => { pm.expect(body.success).to.eql(true); pm.expect(body.data.task.attachmentUrl).to.include('/tasks/'); });",
+                  "pm.collectionVariables.set('cfAttachmentUrl', body.data.task.attachmentUrl);"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Ambil Lampiran (Owner)",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": "{{baseUrl}}/tasks/{{cfTaskId}}/attachment"
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status 200 OK', () => pm.response.to.have.status(200));",
+                  "pm.test('Content-Type gambar', () => pm.expect(pm.response.headers.get('Content-Type')).to.match(/^image\\/));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Akses Lampiran Akun Lain",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{cfOtherToken}}"
+              }
+            ],
+            "url": "{{baseUrl}}/tasks/{{cfTaskId}}/attachment"
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Akun lain ditolak', () => pm.response.to.have.status(404));",
+                  "pm.test('Pesan resource tidak ditemukan', () => pm.expect(pm.response.json().message).to.match(/Task not found/));"
+                ]
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "04 - Finish dan Hapus Tugas (Akun Utama)",
+      "description": "Menyelesaikan lalu menghapus tugas milik akun utama.",
+      "item": [
+        {
+          "name": "Selesaikan Tugas",
+          "request": {
+            "method": "PATCH",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{cfOwnerToken}}",
+                "type": "text"
+              }
+            ],
+            "url": "{{baseUrl}}/tasks/{{cfTaskId}}/finish"
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status 200 OK', () => pm.response.to.have.status(200));",
+                  "const body = pm.response.json();",
+                  "pm.test('Status tugas berubah menjadi finished', () => {",
+                  "  pm.expect(body.data.task.status).to.eql('finished');",
+                  "});"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Hapus Tugas",
+          "request": {
+            "method": "DELETE",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{cfOwnerToken}}",
+                "type": "text"
+              }
+            ],
+            "url": "{{baseUrl}}/tasks/{{cfTaskId}}"
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status 200 OK', () => pm.response.to.have.status(200));",
+                  "const body = pm.response.json();",
+                  "pm.test('Tugas berhasil dihapus', () => {",
+                  "  pm.expect(body.success).to.eql(true);",
+                  "  pm.expect(body.message).to.eql('Task deleted successfully');",
+                  "});"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Detail Tugas Setelah Dihapus",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{cfOwnerToken}}",
+                "type": "text"
+              }
+            ],
+            "url": "{{baseUrl}}/tasks/{{cfTaskId}}"
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status 404 Not Found', () => pm.response.to.have.status(404));",
+                  "const body = pm.response.json();",
+                  "pm.test('Tugas yang dihapus tidak ditemukan', () => {",
+                  "  pm.expect(body.message).to.eql('Task not found');",
+                  "});"
+                ]
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "05 - Profil Pengguna",
+      "description": "Mengambil dan mengubah profil akun utama.",
+      "item": [
+        {
+          "name": "Ambil Profil",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{cfOwnerToken}}",
+                "type": "text"
+              }
+            ],
+            "url": "{{baseUrl}}/profile"
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status 200 OK', () => pm.response.to.have.status(200));",
+                  "const body = pm.response.json();",
+                  "pm.test('Profil sesuai akun utama', () => {",
+                  "  pm.expect(body.data.user.email).to.eql(pm.collectionVariables.get('cfOwnerEmail'));",
+                  "  pm.expect(body.data.user.fullName).to.eql('Postman Owner');",
+                  "});"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Ubah Profil",
+          "request": {
+            "method": "PATCH",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{cfOwnerToken}}",
+                "type": "text"
+              }
+            ],
+            "url": "{{baseUrl}}/profile",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"fullName\": \"Postman Owner Updated\",\n  \"studentId\": \"{{cfOwnerStudentId}}\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status 200 OK', () => pm.response.to.have.status(200));",
+                  "const body = pm.response.json();",
+                  "pm.test('Profil berhasil diperbarui', () => {",
+                  "  pm.expect(body.data.user.fullName).to.eql('Postman Owner Updated');",
+                  "  pm.expect(body.data.user.studentId).to.eql(pm.collectionVariables.get('cfOwnerStudentId'));",
+                  "});"
+                ]
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "06 - Validasi Input (Negatif)",
+      "description": "Memastikan validasi input menolak request yang tidak sesuai.",
+      "item": [
+        {
+          "name": "Validasi Registrasi - Email Bukan Gmail",
+          "request": {
+            "method": "POST",
+            "header": [],
+            "url": "{{baseUrl}}/auth/register",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"fullName\": \"Validasi Email\",\n  \"email\": \"validasi@example.com\",\n  \"password\": \"TestPass123!\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status 400 Bad Request', () => pm.response.to.have.status(400));",
+                  "const body = pm.response.json();",
+                  "pm.test('Email non-Gmail ditolak', () => {",
+                  "  pm.expect(body.success).to.eql(false);",
+                  "  pm.expect(body.message).to.eql('Use a Gmail address (@gmail.com)');",
+                  "});"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Validasi Buat Tugas - Tanpa Subject",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{cfOwnerToken}}",
+                "type": "text"
+              }
+            ],
+            "url": "{{baseUrl}}/tasks",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"date\": \"2026-12-26\",\n  \"time\": \"10:00\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status 400 Bad Request', () => pm.response.to.have.status(400));",
+                  "const body = pm.response.json();",
+                  "pm.test('Tugas tanpa subject ditolak', () => {",
+                  "  pm.expect(body.success).to.eql(false);",
+                  "  pm.expect(body.message).to.eql('Subject is required');",
+                  "});"
+                ]
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "07 - Logout dan Revokasi Token",
+      "description": "Logout mencabut token aktif.",
+      "item": [
+        {
+          "name": "Logout Akun Utama",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{cfOwnerToken}}"
+              }
+            ],
+            "url": "{{baseUrl}}/auth/logout"
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status 200 OK', () => pm.response.to.have.status(200));",
+                  "pm.test('Logout berhasil', () => pm.expect(pm.response.json().message).to.eql('Logout successful'));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Token Setelah Logout Ditolak",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{cfOwnerToken}}"
+              }
+            ],
+            "url": "{{baseUrl}}/auth/me"
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Token revoked menghasilkan 401', () => pm.response.to.have.status(401));",
+                  "pm.test('Pesan token revoked', () => pm.expect(pm.response.json().message).to.match(/revoked/i));"
+                ]
+              }
+            }
+          ]
+        }
+      ]
+    }
+  ],
+  "event": [
+    {
+      "listen": "prerequest",
+      "script": {
+        "type": "text/javascript",
+        "exec": [
+          "if (pm.info.requestName === 'Register Akun Utama') {",
+          "  const suffix = Date.now().toString(36) + Math.floor(Math.random() * 1000).toString().padStart(3, '0');",
+          "  pm.collectionVariables.set('cfRunSuffix', suffix);",
+          "  pm.collectionVariables.set('cfOwnerEmail', 'postman.owner.' + suffix + '@gmail.com');",
+          "  pm.collectionVariables.set('cfOtherEmail', 'postman.other.' + suffix + '@gmail.com');",
+          "  pm.collectionVariables.set('cfOwnerPassword', 'TestPass123!');",
+          "  pm.collectionVariables.set('cfOtherPassword', 'TestPass123!');",
+          "  pm.collectionVariables.set('cfOwnerStudentId', 'PM' + suffix.slice(-8));",
+          "}"
+        ]
+      }
+    }
+  ],
+  "variable": [
+    {
+      "key": "baseUrl",
+      "value": "http://localhost:5000/api"
+    },
+    {
+      "key": "cfRunSuffix",
+      "value": ""
+    },
+    {
+      "key": "cfOwnerEmail",
+      "value": ""
+    },
+    {
+      "key": "cfOwnerPassword",
+      "value": ""
+    },
+    {
+      "key": "cfOwnerToken",
+      "value": ""
+    },
+    {
+      "key": "cfOwnerUserId",
+      "value": ""
+    },
+    {
+      "key": "cfOwnerStudentId",
+      "value": ""
+    },
+    {
+      "key": "cfOtherEmail",
+      "value": ""
+    },
+    {
+      "key": "cfOtherPassword",
+      "value": ""
+    },
+    {
+      "key": "cfOtherToken",
+      "value": ""
+    },
+    {
+      "key": "cfOtherUserId",
+      "value": ""
+    },
+    {
+      "key": "cfTaskId",
+      "value": ""
+    },
+    {
+      "key": "cfInvalidToken",
+      "value": ""
+    },
+    {
+      "key": "cfAttachmentUrl",
+      "value": ""
+    }
+  ]
+}

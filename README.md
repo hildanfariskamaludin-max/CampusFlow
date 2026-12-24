@@ -134,6 +134,8 @@ database once:
 ```bash
 mysql -u root -p < database/migrations/001_create_users.sql
 mysql -u root -p < database/migrations/002_create_tasks.sql
+mysql -u root -p < database/migrations/003_create_notifications.sql
+mysql -u root -p < database/migrations/004_add_task_attachment.sql
 ```
 
 Then configure and start the API:
@@ -158,15 +160,19 @@ Available now:
 - `GET /api/auth/me` - returns the signed-in user with `Authorization: Bearer <token>`
 - `GET /api/tasks`, `POST /api/tasks`, `GET/PATCH/DELETE /api/tasks/:id`, and
   `PATCH /api/tasks/:id/finish` - task CRUD scoped to the signed-in user
+- `POST` and `GET /api/tasks/:id/attachment` - authenticated task image
+  attachment upload/download (JPEG, PNG, WebP; default max 2 MB)
 - `GET /api/profile`, `PATCH /api/profile`, and `PATCH /api/profile/password` -
   profile read/update and password change
 
-The frontend consumes every endpoint above. Auth and tasks are loaded after
-sign-in, profile fields are refreshed through `/api/profile`, and task/profile
-mutations are sent to MySQL. The mobile app still needs the backend running;
-when it is unreachable, screens show an inline error or retry state. For web
-testing the API allows the local web origin; for a physical device, the phone
-and computer must share a network and the firewall must allow port `5000`.
+The frontend consumes the auth, task CRUD, and profile endpoints above. Auth and
+tasks are loaded after sign-in, profile fields are refreshed through
+`/api/profile`, and task/profile mutations are sent to MySQL. The task
+attachment endpoints are backend-ready for the Tugas 2 multimedia requirement
+and are not wired into the mobile UI yet. The mobile app still needs the backend
+running; when it is unreachable, screens show an inline error or retry state. For
+web testing the API allows the local web origin; for a physical device, the
+phone and computer must share a network and the firewall must allow port `5000`.
 
 > On a physical device, `localhost` points to the phone. Prefer the automatic
 > Expo dev-host detection, or set `EXPO_PUBLIC_API_URL` to your computer's LAN
@@ -175,7 +181,7 @@ and computer must share a network and the firewall must allow port `5000`.
 ## Environment files
 
 - Root `.env.example` - overview of every variable
-- `backend/.env.example` - server, MySQL, and JWT placeholders
+- `backend/.env.example` - server, MySQL, JWT, and optional upload placeholders
 - `CampusFlow/.env.example` - optional Expo public API URL override
 
 Copy the examples to `.env` locally. Example files contain placeholders only;
@@ -210,8 +216,8 @@ npm test
 ```
 
 Latest results: frontend typecheck passed, `expo-doctor` reports 20/20, and both
-exports succeeded; backend tests pass 20/20 (auth, tasks, profile, validators,
-health, and smoke). A full-stack browser E2E run against the web export and live
+exports succeeded; backend tests pass 26/26 (auth, tasks, attachments, logout,
+profile, validators, health, and smoke). A full-stack browser E2E run against the web export and live
 MySQL backend passed register -> task create/edit/finish/history delete ->
 profile update -> password change -> logout/login -> session reload, plus
 device-local avatar persistence across reload. The manual Android/Expo Go
@@ -232,12 +238,14 @@ The final presentation walkthrough is in
   data URI on web) and mapped per account in AsyncStorage; nothing is uploaded.
   Screens include loading, inline error, and retry states. Expo Go is the primary
   target; an optional browser preview is enabled for quick desktop checks.
-- Backend: Express API with working `/api/health`, auth endpoints, task CRUD
-  endpoints (`/api/tasks`), and profile/password endpoints (`/api/profile`),
-  bcrypt password hashing, JWT middleware, per-user task ownership,
-  finish/delete business rules, validators, and 20 passing tests.
-- Database: MySQL 8 schema applied locally (`users`, `tasks`, indexes, and
-  foreign key) through executable migrations and a consolidated schema file.
+- Backend: Express API with working `/api/health`, auth endpoints including
+  logout token revocation, task CRUD endpoints (`/api/tasks`), authenticated task
+  attachment upload/download (`/api/tasks/:id/attachment`), and profile/password
+  endpoints (`/api/profile`), bcrypt password hashing, JWT middleware, per-user
+  task ownership, finish/delete business rules, validators, and 26 passing tests.
+- Database: MySQL 8 schema applied locally (`users`, `tasks` with
+  `attachment_url`, `notifications`, indexes, and foreign keys) through
+  executable migrations and a consolidated `schema.sql`.
 - Next stages: manual Android/Expo Go testing (native notifications, camera,
   gallery), refreshed screenshots, final report/proposal PDF, and optional APK
   once those deliverables are confirmed.

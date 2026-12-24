@@ -4,9 +4,15 @@ import {
   findTaskByIdForUser,
   finishTaskByIdForUser,
   listTasksByUser,
+  updateTaskAttachmentByIdForUser,
   updateTaskByIdForUser,
 } from '../models/Task.js';
 import AppError from '../utils/AppError.js';
+import {
+  findTaskAttachment,
+  removeTaskAttachmentFiles,
+  saveTaskAttachment,
+} from './attachmentStorage.js';
 
 const formatDate = (value) => String(value ?? '').slice(0, 10);
 const formatTime = (value) => String(value ?? '').slice(0, 5);
@@ -22,6 +28,7 @@ export function sanitizeTask(row) {
     notes: row.notes ?? '',
     status: row.status,
     reminder: row.reminder,
+    attachmentUrl: row.attachment_url ?? null,
     createdAt: row.created_at,
     updatedAt: row.updated_at,
   };
@@ -71,6 +78,39 @@ export async function updateTask(taskId, userId, updates) {
   return sanitizeTask(row);
 }
 
+export async function uploadTaskAttachment(taskId, userId, file) {
+  const existing = await getOwnedTaskRow(taskId, userId);
+
+  if (existing.status === 'finished') {
+    throw new AppError('Finished tasks cannot be edited', 409);
+  }
+
+  const attachmentUrl = await saveTaskAttachment(taskId, file);
+
+  try {
+    const row = await updateTaskAttachmentByIdForUser(taskId, userId, attachmentUrl);
+    return sanitizeTask(row);
+  } catch (error) {
+    await removeTaskAttachmentFiles(taskId).catch(() => {});
+    throw error;
+  }
+}
+
+export async function getTaskAttachment(taskId, userId) {
+  const existing = await getOwnedTaskRow(taskId, userId);
+
+  if (!existing.attachment_url) {
+    throw new AppError('Task attachment not found', 404);
+  }
+
+  const file = await findTaskAttachment(taskId);
+  if (!file) {
+    throw new AppError('Task attachment not found', 404);
+  }
+
+  return file;
+}
+
 export async function finishTask(taskId, userId) {
   const existing = await getOwnedTaskRow(taskId, userId);
 
@@ -93,6 +133,12 @@ export async function deleteTask(taskId, userId) {
   if (!deleted) {
     throw new AppError('Task not found', 404);
   }
+
+  try {
+    await removeTaskAttachmentFiles(taskId);
+  } catch (error) {
+    console.error('[CampusFlow API] failed to remove task attachment:', error.message);
+  }
 }
 
 export default {
@@ -100,6 +146,8 @@ export default {
   getTask,
   createTask,
   updateTask,
+  uploadTaskAttachment,
+  getTaskAttachment,
   finishTask,
   deleteTask,
   sanitizeTask,

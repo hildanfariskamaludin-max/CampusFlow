@@ -1,3 +1,17 @@
+/**
+ * ==============================================================================
+ * FUNGSI FILE: authSlice.ts
+ * File ini digunakan untuk mengelola State Management Redux secara global.
+ * 
+ * IMPLEMENTASI MATERI KULIAH:
+ * - 4. Props And State: Penerusan data via props & manajemen state lokal.
+ * - 5. Navigasi: Expo Router rute file-based.
+ * - 6. React Hooks: Penggunaan useState dan useEffect.
+ * - 8. React Redux: useSelector & useDispatch untuk global state.
+ * - 9. CRUD using API: Komunikasi endpoint backend (GET, POST, PATCH, DELETE).
+ * - 10. Authentication & Authorization: Validasi token JWT & session.
+ * ==============================================================================
+ */
 import { createAction, createAsyncThunk, createSlice, type PayloadAction } from '@reduxjs/toolkit';
 
 import { getApiErrorMessage } from '../../services/api';
@@ -87,9 +101,17 @@ export const register = createAsyncThunk<
   }
 });
 
-export const logout = createAsyncThunk('auth/logout', async (_, { dispatch }) => {
-  dispatch(endSession());
-  await Promise.all([clearStoredSession(), cancelAllTaskReminders(), clearAllReminderMaps()]);
+export const logout = createAsyncThunk('auth/logout', async (_, { dispatch, getState }) => {
+  const token = (getState() as RootState).auth.token;
+
+  try {
+    if (token) {
+      await authService.logoutRequest();
+    }
+  } finally {
+    dispatch(endSession());
+    await Promise.all([clearStoredSession(), cancelAllTaskReminders(), clearAllReminderMaps()]);
+  }
 });
 
 const authSlice = createSlice({
@@ -151,3 +173,4 @@ export const selectIsAuthenticated = (state: RootState) =>
   state.auth.status === 'authenticated';
 
 export default authSlice.reducer;
+

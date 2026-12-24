@@ -1,4 +1,18 @@
 /**
+ * ==============================================================================
+ * FUNGSI FILE: routes.ts
+ * File ini digunakan untuk menunjang utilitas dan tipe data aplikasi.
+ * 
+ * IMPLEMENTASI MATERI KULIAH:
+ * - 4. Props And State: Penerusan data via props & manajemen state lokal.
+ * - 5. Navigasi: Expo Router rute file-based.
+ * - 6. React Hooks: Penggunaan useState dan useEffect.
+ * - 8. React Redux: useSelector & useDispatch untuk global state.
+ * - 9. CRUD using API: Komunikasi endpoint backend (GET, POST, PATCH, DELETE).
+ * - 10. Authentication & Authorization: Validasi token JWT & session.
+ * ==============================================================================
+ */
+/**
  * Every route path used by Expo Router lives here so URLs are never
  * duplicated as string literals across the app.
  */
@@ -27,3 +41,4 @@ export const taskDetailPath = (taskId: string) => `/tasks/${taskId}`;
 export const taskEditPath = (taskId: string) => `/tasks/${taskId}/edit`;
 
 export default ROUTES;
+

@@ -6,3 +6,6 @@ npm-debug.*
 # Environment variables
 .env
 .env.local
+
+# Uploaded task attachments
+uploads/

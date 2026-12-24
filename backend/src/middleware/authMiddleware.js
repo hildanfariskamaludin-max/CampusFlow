@@ -1,9 +1,7 @@
 import AppError from '../utils/AppError.js';
 import { verifyAuthToken } from '../utils/token.js';
 
-/**
- * Verifies the Bearer JWT and attaches the authenticated user id to req.user.
- */
+
 export default function authMiddleware(req, res, next) {
   const authorization = req.headers.authorization || '';
   const match = /^Bearer\s+(.+)$/i.exec(authorization);
@@ -13,14 +11,15 @@ export default function authMiddleware(req, res, next) {
   }
 
   try {
-    const payload = verifyAuthToken(match[1].trim());
+    const token = match[1].trim();
+    const payload = verifyAuthToken(token);
     const userId = Number(payload.sub);
 
     if (!Number.isInteger(userId) || userId <= 0) {
       throw new AppError('Invalid authentication token', 401);
     }
 
-    req.user = { id: userId, email: payload.email };
+    req.user = { id: userId, email: payload.email, token };
     return next();
   } catch (error) {
     return next(error);

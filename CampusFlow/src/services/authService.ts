@@ -1,3 +1,17 @@
+/**
+ * ==============================================================================
+ * FUNGSI FILE: authService.ts
+ * File ini digunakan untuk menghubungkan aplikasi dengan REST API backend menggunakan Axios dan local storage.
+ * 
+ * IMPLEMENTASI MATERI KULIAH:
+ * - 4. Props And State: Penerusan data via props & manajemen state lokal.
+ * - 5. Navigasi: Expo Router rute file-based.
+ * - 6. React Hooks: Penggunaan useState dan useEffect.
+ * - 8. React Redux: useSelector & useDispatch untuk global state.
+ * - 9. CRUD using API: Komunikasi endpoint backend (GET, POST, PATCH, DELETE).
+ * - 10. Authentication & Authorization: Validasi token JWT & session.
+ * ==============================================================================
+ */
 import api from './api';
 
 /**
@@ -39,6 +53,7 @@ type MePayload = {
 
 export const AUTH_ENDPOINTS = {
   login: '/auth/login',
+  logout: '/auth/logout',
   register: '/auth/register',
   me: '/auth/me',
 } as const;
@@ -72,9 +87,14 @@ export async function registerRequest(
   };
 }
 
+export async function logoutRequest(): Promise<void> {
+  await api.post(AUTH_ENDPOINTS.logout);
+}
+
 export async function meRequest(): Promise<AuthUser> {
   const response = await api.get<MePayload>(AUTH_ENDPOINTS.me);
   return response.data.data.user;
 }
 
-export default { loginRequest, registerRequest, meRequest };
+export default { loginRequest, registerRequest, logoutRequest, meRequest };
+

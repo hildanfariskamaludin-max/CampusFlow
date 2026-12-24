@@ -1,3 +1,17 @@
+/**
+ * ==============================================================================
+ * FUNGSI FILE: api.ts
+ * File ini digunakan untuk menghubungkan aplikasi dengan REST API backend menggunakan Axios dan local storage.
+ * 
+ * IMPLEMENTASI MATERI KULIAH:
+ * - 4. Props And State: Penerusan data via props & manajemen state lokal.
+ * - 5. Navigasi: Expo Router rute file-based.
+ * - 6. React Hooks: Penggunaan useState dan useEffect.
+ * - 8. React Redux: useSelector & useDispatch untuk global state.
+ * - 9. CRUD using API: Komunikasi endpoint backend (GET, POST, PATCH, DELETE).
+ * - 10. Authentication & Authorization: Validasi token JWT & session.
+ * ==============================================================================
+ */
 import axios from 'axios';
 import Constants from 'expo-constants';
 import { Platform } from 'react-native';
@@ -36,26 +50,26 @@ export const API_BASE_URL = resolveBaseUrl();
  * The request interceptor attaches the stored JWT; protected-endpoint 401
  * responses clear the session through the registered handler.
  */
-const api = axios.create({
+const api = axios.create({ // [CRUD/API]: Axios client untuk request ke MySQL.
   baseURL: API_BASE_URL,
   timeout: 15000,
-  headers: {
+  headers: { // [CRUD/API]: Header standar API.
     'Content-Type': 'application/json',
     Accept: 'application/json',
   },
 });
 
-let unauthorizedHandler: (() => void) | null = null;
+let unauthorizedHandler: (() => void) | null = null; // [STATE]: handler session expired.
 
 export function setUnauthorizedHandler(handler: (() => void) | null): void {
   unauthorizedHandler = handler;
 }
 
-api.interceptors.request.use(async (config) => {
+api.interceptors.request.use(async (config) => { // [AUTH]: Interceptor untuk menyisipkan JWT ke setiap request.
   const token = await getStoredToken();
 
   if (token) {
-    config.headers.Authorization = `Bearer ${token}`;
+    config.headers.Authorization = `Bearer ${token}`; // [AUTH]: Set JWT di header.
   }
 
   return config;
@@ -107,3 +121,4 @@ export function getApiErrorMessage(
 }
 
 export default api;
+

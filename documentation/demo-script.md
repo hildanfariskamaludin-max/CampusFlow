@@ -67,8 +67,9 @@ not built yet.
 - **Demo data is messy:** use a fresh Gmail account or delete finished tasks in
   History; unfinished tasks can only be completed, then deleted from History.
 - **Backend question:** the app calls `/api/auth`, `/api/tasks`, and
-  `/api/profile` through Axios with a Bearer JWT; MySQL stores users and tasks,
-  while session, avatar, and reminder ids stay on the device.
+  `/api/profile` through Axios with a Bearer JWT; `POST /api/auth/logout`
+  revokes the active token, while MySQL stores users and tasks. Session, avatar,
+  and reminder ids stay on the device.
 
 ## Closing talk track
 
@@ -78,7 +79,7 @@ not built yet.
   notifications) while the Express + MySQL backend provides durable accounts,
   tasks, ownership rules, and profile data.
 - Automated checks pass: strict TypeScript, `expo-doctor` 20/20, web/Android
-  exports, backend tests 20/20 with MySQL, and a full-stack browser E2E run.
+  exports, backend tests 26/26 with MySQL, and a full-stack browser E2E run.
 - Remaining deliverables: manual Android/Expo Go checklist, refreshed
   screenshots, final report/proposal PDF, and an optional APK.
 

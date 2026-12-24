@@ -1,8 +1,10 @@
 # CampusFlow Backend
 
-REST API for the CampusFlow mobile application. Authentication, task, and
-profile endpoints plus the MySQL data layer are implemented, and the Expo
-frontend calls them for all account, task, and profile flows. The mobile app
+REST API for the CampusFlow mobile application. Authentication, task, profile,
+and authenticated task-attachment endpoints plus the MySQL data layer are
+implemented. The Expo frontend calls the account, task, and profile endpoints;
+the task-attachment upload/download endpoints are backend-ready for the Tugas 2
+multimedia requirement and are not wired into the mobile UI yet. The mobile app
 keeps its session, device-local avatar, and local reminder ids on the device;
 `avatarUrl` is supported by the API but not sent by the app (avatars follow the
 approved device-local approach).
@@ -14,6 +16,7 @@ approved device-local approach).
 - JavaScript (ES modules)
 - MySQL 8 via `mysql2`
 - `bcryptjs` for password hashing and `jsonwebtoken` for JWT auth
+- `multer` for validated task attachment uploads
 - `dotenv` and `cors`
 
 ## Structure
@@ -23,15 +26,16 @@ backend/
 ├── src/
 │   ├── config/         # environment.js, database.js (lazy MySQL pool)
 │   ├── controllers/    # authController.js, taskController.js, profileController.js
-│   ├── middleware/     # authMiddleware.js (JWT), errorMiddleware.js
+│   ├── middleware/     # authMiddleware.js (JWT), uploadMiddleware.js, errorMiddleware.js
 │   ├── models/         # User.js, Task.js (implemented)
 │   ├── routes/         # authRoutes.js, taskRoutes.js, profileRoutes.js
-│   ├── services/       # authService.js, taskService.js, profileService.js
+│   ├── services/       # authService.js, taskService.js, attachmentStorage.js, profileService.js
 │   ├── validators/     # authValidator.js, taskValidator.js, profileValidator.js
 │   ├── utils/          # AppError.js, token.js
 │   ├── app.js          # Express app, /api/health, route mounting
 │   └── server.js       # checks DB connection, starts HTTP listener
-├── tests/              # smoke, auth/task/profile integration, validator units
+├── tests/              # smoke, auth/task/profile/attachment integration, validator units
+├── uploads/            # runtime task attachments (ignored by git; auto-created)
 ├── .env.example
 └── package.json
 ```
@@ -45,12 +49,14 @@ backend/
    ```bash
    mysql -u root -p < database/migrations/001_create_users.sql
    mysql -u root -p < database/migrations/002_create_tasks.sql
+   mysql -u root -p < database/migrations/003_create_notifications.sql
+   mysql -u root -p < database/migrations/004_add_task_attachment.sql
    ```
 
    Or run the consolidated reference file:
 
    ```bash
-   mysql -u root -p < database/schema/campusflow_schema.sql
+   mysql -u root -p < database/schema/schema.sql
    ```
 
 3. Optional: create a dedicated local database user instead of using `root`:
@@ -73,7 +79,9 @@ backend/
    ```
 
    Fill in `DB_HOST`, `DB_PORT`, `DB_NAME`, `DB_USER`, `DB_PASSWORD`, and a long
-   random `JWT_SECRET`. Never commit `.env`.
+   random `JWT_SECRET`. Never commit `.env`. Optional upload settings:
+   `UPLOAD_DIR` (default `uploads`, relative to `backend/`) and
+   `UPLOAD_MAX_FILE_SIZE_MB` (default `2`).
 
 5. Start the server:
 
@@ -95,6 +103,7 @@ Base prefix: `/api`
 | GET    | `/health`           | Public | Confirms the API is running and MySQL responds.            |
 | POST   | `/auth/register`    | Public | Creates an account and returns a user + JWT.               |
 | POST   | `/auth/login`       | Public | Verifies credentials and returns a user + JWT.             |
+| POST   | `/auth/logout`      | Bearer | Revokes the active token so subsequent requests fail (`401`). |
 | GET    | `/auth/me`          | Bearer | Returns the authenticated user.                            |
 | GET    | `/tasks`            | Bearer | Lists the signed-in user's tasks; optional `?status=` filter. |
 | POST   | `/tasks`            | Bearer | Creates an active task for the signed-in user.             |
@@ -102,6 +111,8 @@ Base prefix: `/api`
 | PATCH  | `/tasks/:id`        | Bearer | Updates editable fields of an active owned task.           |
 | PATCH  | `/tasks/:id/finish` | Bearer | Marks an owned task as finished (idempotent).              |
 | DELETE | `/tasks/:id`        | Bearer | Deletes a finished owned task.                             |
+| POST   | `/tasks/:id/attachment` | Bearer | Uploads or replaces an owned active task's image attachment. |
+| GET    | `/tasks/:id/attachment` | Bearer | Streams the owned task's image attachment. |
 | GET    | `/profile`          | Bearer | Returns the authenticated user's profile.                  |
 | PATCH  | `/profile`          | Bearer | Updates the authenticated user's profile fields.           |
 | PATCH  | `/profile/password` | Bearer | Verifies the current password and sets a new one.          |
@@ -204,6 +215,7 @@ Task response shape:
       "notes": "Bring the draft",
       "status": "active",
       "reminder": "twoDays",
+      "attachmentUrl": null,
       "createdAt": "2026-12-18 14:30:00",
       "updatedAt": "2026-12-18 14:30:00"
     }
@@ -250,6 +262,29 @@ Partial update for `subject`, `date`, `time`, `notes`, or `reminder`; omitted
 fields keep their current values. At least one editable field is required.
 Status changes are not accepted here; use the finish endpoint. Finished tasks
 cannot be edited (`409`).
+
+#### POST `/api/tasks/:id/attachment`
+
+Multipart upload for an owned **active** task using the `attachment` field.
+Allowed formats are JPEG, PNG, and WebP, with a maximum size of 2 MB by default
+(configurable through `UPLOAD_MAX_FILE_SIZE_MB`). Validation checks the declared
+MIME type and the file signature bytes; files are stored under
+`backend/uploads/tasks/` with generated task-scoped names, never under the
+client-provided filename. Uploading again replaces the previous attachment.
+
+Response `200` returns `data.task` with
+`"attachmentUrl": "/api/tasks/<id>/attachment"`. Errors: `400` missing/invalid
+image, `409` finished task cannot be edited, `413` file too large, `404`
+missing or foreign task.
+
+#### GET `/api/tasks/:id/attachment`
+
+Requires the owner's Bearer token and streams the stored image with its
+`Content-Type` (`image/jpeg`, `image/png`, or `image/webp`) and
+`Cache-Control: private, no-store`. It is not served as a public static file, so
+another account receives `404` and cannot read the attachment. Tasks without an
+attachment also return `404` with `"Task attachment not found"`. Deleting a task
+removes its stored attachment file.
 
 #### PATCH `/api/tasks/:id/finish`
 
@@ -320,8 +355,9 @@ Body:
 { "success": false, "message": "Human-readable explanation" }
 ```
 
-Status codes: `400` validation, `401` authentication, `404` unknown route,
-`409` duplicate data, `500` unexpected server error. In production mode `500`
+Status codes: `400` validation, `401` authentication, `404` unknown route or
+missing/foreign resource, `409` duplicate data or task-state conflict, `413`
+attachment too large, `500` unexpected server error. In production mode `500`
 messages are hidden.
 
 ## Tests
@@ -331,22 +367,25 @@ npm test
 ```
 
 Requires MySQL running and `backend/.env` configured. The suite covers the app
-smoke test, health check, register/login/me integration, duplicate and invalid
-input handling, JWT protection, auth validator units, task CRUD, status filter,
-finish/delete business rules, per-user ownership isolation, profile read/update,
-profile uniqueness validation, and password change. Latest run: **20/20
+smoke test, health check, register/login/me/logout integration, duplicate and
+invalid input handling, JWT protection, auth validator units, task CRUD, status
+filter, finish/delete business rules, per-user ownership isolation, task
+attachment upload/download/validation/replacement/cleanup, profile read/update,
+profile uniqueness validation, and password change. Latest run: **26/26
 passing**.
 
 ## Status
 
 - Delivered: database pool, `/api/health`, auth register/login/me, bcrypt
-  hashing, JWT middleware and token verification, task CRUD scoped to the
-  signed-in user, finish/delete business rules, profile read/update, password
-  change, validators, and 20 passing tests.
-- Frontend integration is complete: the Expo app consumes `/api/auth`,
-  `/api/tasks`, and `/api/profile` with Bearer JWT. Session/token, local avatar,
-  and reminder ids are device-side concerns; MySQL stores user, task, and profile
-  fields.
+  hashing, JWT middleware and token verification, logout token revocation, task
+  CRUD scoped to the signed-in user, finish/delete business rules, authenticated
+  task attachment upload/download with type and size validation, profile
+  read/update, password change, validators, and 26 passing tests.
+- Frontend integration is complete for `/api/auth`, `/api/tasks`, and
+  `/api/profile` with Bearer JWT. Task attachment endpoints are available for
+  the backend multimedia requirement but are not connected to a mobile UI yet.
+  Session/token, local avatar, and reminder ids are device-side concerns; MySQL
+  stores user, task, profile, and attachment URL fields.
 - Remaining project work is manual Android/Expo Go verification, refreshed
   screenshots, the final report/proposal PDF, and an optional APK build.
 
@@ -354,6 +393,10 @@ passing**.
 
 - Passwords are stored only as bcrypt hashes and are never returned by the API.
 - `JWT_SECRET` is read from `backend/.env`; API tokens expire according to
-  `JWT_EXPIRES_IN` (default `1d`).
+  `JWT_EXPIRES_IN` (default `1d`). `POST /api/auth/logout` revokes supplied
+  token in the running backend process.
+- Task attachments are owner-scoped, validated by MIME type and signature bytes,
+  size-limited by Multer, stored outside static hosting, and removed when the
+  task is deleted.
 - This is a course prototype; production hardening (rate limiting, refresh
   tokens, HTTPS, stricter CORS) is out of scope.

@@ -1,5 +1,19 @@
-import { useRouter } from 'expo-router';
-import { useState } from 'react';
+/**
+ * ==============================================================================
+ * FUNGSI FILE: LoginScreen.tsx
+ * File ini digunakan untuk menangani layar fitur utama aplikasi (Home, Auth, Profile, Task).
+ * 
+ * IMPLEMENTASI MATERI KULIAH:
+ * - 4. Props And State: Penerusan data via props & manajemen state lokal.
+ * - 5. Navigasi: Expo Router rute file-based.
+ * - 6. React Hooks: Penggunaan useState dan useEffect.
+ * - 8. React Redux: useSelector & useDispatch untuk global state.
+ * - 9. CRUD using API: Komunikasi endpoint backend (GET, POST, PATCH, DELETE).
+ * - 10. Authentication & Authorization: Validasi token JWT & session.
+ * ==============================================================================
+ */
+import { useRouter } from 'expo-router'; // NAVIGASI: hook untuk pindah ke screen Register.
+import { useState } from 'react'; // REACT HOOK: menyimpan input dan status form.
 import { StyleSheet, Text, View } from 'react-native';
 
 import PrimaryButton from '../../../components/buttons/PrimaryButton';
@@ -7,8 +21,8 @@ import SecondaryButton from '../../../components/buttons/SecondaryButton';
 import FormMessage from '../../../components/common/FormMessage';
 import CustomInput from '../../../components/inputs/CustomInput';
 import ROUTES from '../../../constants/routes';
-import { useAppDispatch } from '../../../store/hooks';
-import { login } from '../../../store/slices/authSlice';
+import { useAppDispatch } from '../../../store/hooks'; // REDUX: mengambil dispatch bertipe dari store.
+import { login } from '../../../store/slices/authSlice'; // AUTH + API: thunk login mengirim email/password ke backend.
 import colors from '../../../theme/colors';
 import spacing from '../../../theme/spacing';
 import typography from '../../../theme/typography';
@@ -21,9 +35,10 @@ type LoginErrors = {
 };
 
 export default function LoginScreen() {
-  const router = useRouter();
-  const dispatch = useAppDispatch();
+  const router = useRouter(); // NAVIGASI: inisialisasi router.
+  const dispatch = useAppDispatch(); // REDUX: inisialisasi dispatcher.
 
+  // STATE: manajemen data form dan error.
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
   const [errors, setErrors] = useState<LoginErrors>({});
@@ -174,3 +189,4 @@ const styles = StyleSheet.create({
     alignSelf: 'stretch',
   },
 });
+

@@ -1,3 +1,17 @@
+/**
+ * ==============================================================================
+ * FUNGSI FILE: sessionStorage.ts
+ * File ini digunakan untuk menghubungkan aplikasi dengan REST API backend menggunakan Axios dan local storage.
+ * 
+ * IMPLEMENTASI MATERI KULIAH:
+ * - 4. Props And State: Penerusan data via props & manajemen state lokal.
+ * - 5. Navigasi: Expo Router rute file-based.
+ * - 6. React Hooks: Penggunaan useState dan useEffect.
+ * - 8. React Redux: useSelector & useDispatch untuk global state.
+ * - 9. CRUD using API: Komunikasi endpoint backend (GET, POST, PATCH, DELETE).
+ * - 10. Authentication & Authorization: Validasi token JWT & session.
+ * ==============================================================================
+ */
 import AsyncStorage from '@react-native-async-storage/async-storage';
 
 import type { AuthSession, AuthUser } from './authService';
@@ -59,3 +73,4 @@ export async function getStoredToken(): Promise<string | null> {
   const session = await loadStoredSession();
   return session?.token ?? null;
 }
+

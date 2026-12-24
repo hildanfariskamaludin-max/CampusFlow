@@ -17,7 +17,7 @@ Run the frontend commands from `CampusFlow/` and the backend command from
 | Web bundle | `npx expo export --platform web` | PASS |
 | Android bundle | `npx expo export --platform android` | PASS |
 | Expo configuration | `npx expo config --type public` | PASS |
-| Backend tests (auth, tasks, profile, validators, health, smoke) | `npm test` | PASS - 20/20 |
+| Backend tests (auth, tasks, attachments, logout, profile, validators, health, smoke) | `npm test` | PASS - 26/26 |
 | Web E2E full-stack flow (browser against web export + live MySQL API) | local harness | PASS |
 
 Notes:

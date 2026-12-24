@@ -2,10 +2,7 @@ import app from './app.js';
 import { checkDatabaseConnection, closePool } from './config/database.js';
 import environment from './config/environment.js';
 
-/**
- * Application entry point.
- * Verifies the database connection before accepting HTTP requests.
- */
+
 try {
   await checkDatabaseConnection();
   console.log('[CampusFlow API] database connected');

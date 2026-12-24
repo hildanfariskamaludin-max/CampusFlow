@@ -1,4 +1,5 @@
 import { getUserProfile, loginUser, registerUser } from '../services/authService.js';
+import { revokeAuthToken } from '../utils/token.js';
 import { validateLoginInput, validateRegisterInput } from '../validators/authValidator.js';
 
 export async function register(req, res) {
@@ -20,6 +21,15 @@ export async function login(req, res) {
     success: true,
     message: 'Login successful',
     data: { user, token },
+  });
+}
+
+export async function logout(req, res) {
+  revokeAuthToken(req.user.token);
+
+  res.status(200).json({
+    success: true,
+    message: 'Logout successful',
   });
 }
 

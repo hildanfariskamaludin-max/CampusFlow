@@ -3,7 +3,8 @@ import { getPool } from '../config/database.js';
 export const TABLE_NAME = 'tasks';
 
 const TASK_COLUMNS = `
-  id, user_id, subject, date, time, notes, status, reminder, created_at, updated_at
+  id, user_id, subject, date, time, notes, status, reminder, attachment_url,
+  created_at, updated_at
 `;
 
 export async function createTask({ userId, subject, date, time, notes, reminder }) {
@@ -64,6 +65,17 @@ export async function updateTaskByIdForUser(
   return findTaskByIdForUser(taskId, userId);
 }
 
+export async function updateTaskAttachmentByIdForUser(taskId, userId, attachmentUrl) {
+  await getPool().execute(
+    `UPDATE ${TABLE_NAME}
+        SET attachment_url = ?
+      WHERE id = ? AND user_id = ?`,
+    [attachmentUrl, taskId, userId]
+  );
+
+  return findTaskByIdForUser(taskId, userId);
+}
+
 export async function finishTaskByIdForUser(taskId, userId) {
   await getPool().execute(
     `UPDATE ${TABLE_NAME}
@@ -90,6 +102,7 @@ export default {
   listTasksByUser,
   findTaskByIdForUser,
   updateTaskByIdForUser,
+  updateTaskAttachmentByIdForUser,
   finishTaskByIdForUser,
   deleteTaskByIdForUser,
 };

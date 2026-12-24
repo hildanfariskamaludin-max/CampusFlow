@@ -48,8 +48,10 @@ the app runs in Expo Go.
 Delivered:
 
 - Created the `campusflow` database locally on MySQL 8
-- Executed `001_create_users.sql` and `002_create_tasks.sql`
-- Verified `users`/`tasks` constraints, indexes, and the users -> tasks foreign key
+- Executed `001_create_users.sql`, `002_create_tasks.sql`,
+  `003_create_notifications.sql`, and `004_add_task_attachment.sql`
+- Verified `users`/`tasks`/`notifications` constraints, indexes, and their foreign
+  keys, including `tasks.attachment_url` for authenticated task attachments
 - Connected the `mysql2` pool in `backend/src/config/database.js` with a startup
   connection check
 
@@ -134,7 +136,10 @@ Completed:
 - Strict TypeScript typecheck
 - `expo-doctor` 20/20
 - Web and Android export verification
-- Backend tests 20/20 (auth, tasks, profile, validators, health, and smoke)
+- Backend tests 25/25 (auth, tasks, attachments, profile, validators, health,
+  and smoke)
+- Authenticated task attachment upload/download endpoint with JPEG/PNG/WebP
+  validation, 2 MB default limit, owner-only access, and file cleanup
 - Full-stack browser E2E against the web export + live backend (auth, tasks,
   history, profile, password, session reload, avatar persistence, old password
   rejection)

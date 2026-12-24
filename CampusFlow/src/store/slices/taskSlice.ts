@@ -1,3 +1,17 @@
+/**
+ * ==============================================================================
+ * FUNGSI FILE: taskSlice.ts
+ * File ini digunakan untuk mengelola State Management Redux secara global.
+ * 
+ * IMPLEMENTASI MATERI KULIAH:
+ * - 4. Props And State: Penerusan data via props & manajemen state lokal.
+ * - 5. Navigasi: Expo Router rute file-based.
+ * - 6. React Hooks: Penggunaan useState dan useEffect.
+ * - 8. React Redux: useSelector & useDispatch untuk global state.
+ * - 9. CRUD using API: Komunikasi endpoint backend (GET, POST, PATCH, DELETE).
+ * - 10. Authentication & Authorization: Validasi token JWT & session.
+ * ==============================================================================
+ */
 import { createSlice, createAsyncThunk, type PayloadAction } from '@reduxjs/toolkit';
 
 import { getApiErrorMessage } from '../../services/api';
@@ -64,14 +78,14 @@ async function putReminderMapping(
  * without a mapping are scheduled (useful on a new device or after reinstall);
  * mappings for finished/missing tasks are cancelled and dropped.
  */
-export const fetchTasks = createAsyncThunk<Task[], void, TaskThunkConfig>(
+export const fetchTasks = createAsyncThunk<Task[], void, TaskThunkConfig>( // [REDUX + CRUD/API]: thunk mengambil tugas dari backend dan mengisi Redux.
   'tasks/fetchTasks',
   async (_, { getState, rejectWithValue }) => {
     const userId = getUserId(getState());
     if (!userId) return rejectWithValue('You are not signed in.');
 
     try {
-      const tasks = await fetchTasksRequest();
+      const tasks = await fetchTasksRequest(); // [CRUD/API]: request GET /api/tasks melalui taskService.
       if (getUserId(getState()) !== userId) {
         return rejectWithValue('Your session has ended. Please sign in again.');
       }
@@ -131,14 +145,14 @@ export const fetchTasks = createAsyncThunk<Task[], void, TaskThunkConfig>(
   }
 );
 
-export const createTask = createAsyncThunk<Task, TaskInput, TaskThunkConfig>(
+export const createTask = createAsyncThunk<Task, TaskInput, TaskThunkConfig>( // [REDUX + CRUD/API]: thunk menambah tugas baru ke backend.
   'tasks/createTask',
   async (input, { getState, rejectWithValue }) => {
     const userId = getUserId(getState());
     if (!userId) return rejectWithValue('You are not signed in.');
 
     try {
-      const created = await createTaskRequest(input);
+      const created = await createTaskRequest(input); // [CRUD/API]: request POST /api/tasks.
       if (getUserId(getState()) !== userId) {
         return rejectWithValue('Your session has ended. Please sign in again.');
       }
@@ -303,3 +317,4 @@ export const selectTaskById = (state: RootState, taskId: string | undefined) =>
   state.tasks.tasks.find((task) => task.id === taskId);
 
 export default taskSlice.reducer;
+

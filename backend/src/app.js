@@ -8,10 +8,7 @@ import authRoutes from './routes/authRoutes.js';
 import profileRoutes from './routes/profileRoutes.js';
 import taskRoutes from './routes/taskRoutes.js';
 
-/**
- * Express application configuration.
- * Auth, task, and profile routes are implemented.
- */
+
 const app = express();
 
 app.use(cors());
