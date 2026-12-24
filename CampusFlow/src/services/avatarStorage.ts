@@ -1,28 +1,9 @@
-/**
- * ==============================================================================
- * FUNGSI FILE: avatarStorage.ts
- * File ini digunakan untuk menghubungkan aplikasi dengan REST API backend menggunakan Axios dan local storage.
- * 
- * IMPLEMENTASI MATERI KULIAH:
- * - 4. Props And State: Penerusan data via props & manajemen state lokal.
- * - 5. Navigasi: Expo Router rute file-based.
- * - 6. React Hooks: Penggunaan useState dan useEffect.
- * - 8. React Redux: useSelector & useDispatch untuk global state.
- * - 9. CRUD using API: Komunikasi endpoint backend (GET, POST, PATCH, DELETE).
- * - 10. Authentication & Authorization: Validasi token JWT & session.
- * ==============================================================================
- */
+
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import { Directory, File, Paths } from 'expo-file-system';
 import { Platform } from 'react-native';
 
-/**
- * Device-local avatar storage, one avatar per user account.
- *
- * Native: picked images are copied from the temporary picker cache into the
- * app document directory (`avatars/`) so they survive restarts and cache
- * cleanup. Web: the picker returns a data URL (base64) that fits AsyncStorage.
- */
+
 const STORAGE_KEY = 'campusflow.avatars.v1';
 const AVATAR_DIR_NAME = 'avatars';
 
@@ -63,7 +44,7 @@ async function writeStore(store: AvatarStore): Promise<void> {
   try {
     await AsyncStorage.setItem(STORAGE_KEY, JSON.stringify(store));
   } catch {
-    // Avatar metadata is best-effort local storage.
+
   }
 }
 
@@ -74,7 +55,7 @@ function deleteManagedFile(uri: string | null | undefined): void {
     const file = new File(uri);
     if (file.exists) file.delete();
   } catch {
-    // A missing or already-deleted file is harmless.
+
   }
 }
 
@@ -93,10 +74,7 @@ export async function loadAvatarForUser(userId: string): Promise<string | null> 
   return uri;
 }
 
-/**
- * Persists the chosen avatar for a user. Returns the stored URI (or null when
- * removed). `previousUri` is deleted from the document directory when replaced.
- */
+
 export async function persistAvatarForUser(
   userId: string,
   previousUri: string | null,
@@ -133,7 +111,7 @@ export async function persistAvatarForUser(
       deleteManagedFile(previousUri);
       storedUri = destination.uri;
     } catch {
-      // If copying fails, keep the original URI so the preview still works.
+
       storedUri = nextUri;
     }
   } else if (previousUri !== nextUri) {

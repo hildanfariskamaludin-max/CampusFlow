@@ -1,17 +1,4 @@
-/**
- * ==============================================================================
- * FUNGSI FILE: ProfileAvatar.tsx
- * File ini digunakan untuk menyediakan komponen UI modular (Props and State).
- * 
- * IMPLEMENTASI MATERI KULIAH:
- * - 4. Props And State: Penerusan data via props & manajemen state lokal.
- * - 5. Navigasi: Expo Router rute file-based.
- * - 6. React Hooks: Penggunaan useState dan useEffect.
- * - 8. React Redux: useSelector & useDispatch untuk global state.
- * - 9. CRUD using API: Komunikasi endpoint backend (GET, POST, PATCH, DELETE).
- * - 10. Authentication & Authorization: Validasi token JWT & session.
- * ==============================================================================
- */
+
 import { Image, StyleSheet, Text, View } from 'react-native';
 import type { StyleProp, ViewStyle } from 'react-native';
 
@@ -27,10 +14,7 @@ type ProfileAvatarProps = {
   style?: StyleProp<ViewStyle>;
 };
 
-/**
- * Profile picture with an initial-based fallback.
- * The avatar image is stored on-device per account and hydrated into Redux.
- */
+
 export default function ProfileAvatar({ name, size = 88, uri, style }: ProfileAvatarProps) {
   const initials = getInitials(name);
   const innerSize = size - 6;

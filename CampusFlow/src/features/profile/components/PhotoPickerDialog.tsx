@@ -1,17 +1,4 @@
-/**
- * ==============================================================================
- * FUNGSI FILE: PhotoPickerDialog.tsx
- * File ini digunakan untuk menyediakan komponen UI modular (Props and State).
- * 
- * IMPLEMENTASI MATERI KULIAH:
- * - 4. Props And State: Penerusan data via props & manajemen state lokal.
- * - 5. Navigasi: Expo Router rute file-based.
- * - 6. React Hooks: Penggunaan useState dan useEffect.
- * - 8. React Redux: useSelector & useDispatch untuk global state.
- * - 9. CRUD using API: Komunikasi endpoint backend (GET, POST, PATCH, DELETE).
- * - 10. Authentication & Authorization: Validasi token JWT & session.
- * ==============================================================================
- */
+
 import { Ionicons } from '@expo/vector-icons';
 import { Modal, Pressable, StyleSheet, Text, View } from 'react-native';
 
@@ -59,7 +46,7 @@ function OptionRow({ icon, label, onPress, isLast = false }: OptionRowProps) {
   );
 }
 
-/** Action sheet-style dialog for changing the profile photo. */
+
 export default function PhotoPickerDialog({
   visible,
   canRemove,

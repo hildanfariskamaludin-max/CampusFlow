@@ -1,17 +1,4 @@
-/**
- * ==============================================================================
- * FUNGSI FILE: authSlice.ts
- * File ini digunakan untuk mengelola State Management Redux secara global.
- * 
- * IMPLEMENTASI MATERI KULIAH:
- * - 4. Props And State: Penerusan data via props & manajemen state lokal.
- * - 5. Navigasi: Expo Router rute file-based.
- * - 6. React Hooks: Penggunaan useState dan useEffect.
- * - 8. React Redux: useSelector & useDispatch untuk global state.
- * - 9. CRUD using API: Komunikasi endpoint backend (GET, POST, PATCH, DELETE).
- * - 10. Authentication & Authorization: Validasi token JWT & session.
- * ==============================================================================
- */
+
 import { createAction, createAsyncThunk, createSlice, type PayloadAction } from '@reduxjs/toolkit';
 
 import { getApiErrorMessage } from '../../services/api';
@@ -26,11 +13,7 @@ import {
 } from '../../services/sessionStorage';
 import type { RootState } from '../index';
 
-/**
- * Authentication state.
- * The JWT and a cached user snapshot are persisted in AsyncStorage so the app
- * can restore a session on launch, then revalidate it through `/auth/me`.
- */
+
 export type AuthStatus = 'restoring' | 'unauthenticated' | 'authenticated';
 
 type AuthState = {
@@ -45,16 +28,16 @@ const initialState: AuthState = {
   user: null,
 };
 
-/** Clears the local session and resets dependent slices. */
+
 export const endSession = createAction('auth/endSession');
 
-/** Reads the saved session from device storage (the loading gate waits for this). */
+
 export const restoreSession = createAsyncThunk<AuthSession | null>(
   'auth/restoreSession',
   async () => loadStoredSession()
 );
 
-/** Revalidates a restored session in the background and refreshes the cached user. */
+
 export const refreshSession = createAsyncThunk<AuthUser, void, { state: RootState }>(
   'auth/refreshSession',
   async (_, { getState }) => {

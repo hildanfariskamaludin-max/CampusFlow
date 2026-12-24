@@ -1,17 +1,4 @@
-/**
- * ==============================================================================
- * FUNGSI FILE: profileSlice.ts
- * File ini digunakan untuk mengelola State Management Redux secara global.
- * 
- * IMPLEMENTASI MATERI KULIAH:
- * - 4. Props And State: Penerusan data via props & manajemen state lokal.
- * - 5. Navigasi: Expo Router rute file-based.
- * - 6. React Hooks: Penggunaan useState dan useEffect.
- * - 8. React Redux: useSelector & useDispatch untuk global state.
- * - 9. CRUD using API: Komunikasi endpoint backend (GET, POST, PATCH, DELETE).
- * - 10. Authentication & Authorization: Validasi token JWT & session.
- * ==============================================================================
- */
+
 import { createAsyncThunk, createSlice, type PayloadAction } from '@reduxjs/toolkit';
 
 import { loadAvatarForUser } from '../../services/avatarStorage';
@@ -36,11 +23,7 @@ import {
   setAuthUser,
 } from './authSlice';
 
-/**
- * Profile state.
- * Name, email, and NIM come from the MySQL-backed profile API; the avatar is
- * loaded from device-local storage for the signed-in account.
- */
+
 export const EMPTY_PROFILE: Profile = {
   fullName: '',
   email: '',
@@ -55,7 +38,7 @@ const profileFromUser = (user: AuthUser): Profile => ({
   avatarUri: user.avatarUrl ?? null,
 });
 
-/** Updates backend-owned fields without overwriting the local avatar. */
+
 const applyBackendFields = (state: Profile, user: AuthUser): void => {
   state.fullName = user.fullName;
   state.email = user.email;
@@ -77,7 +60,7 @@ export const fetchProfile = createAsyncThunk<AuthUser, void, ProfileThunkConfig>
 
       if (token) {
         await saveStoredSession({ token, user }).catch(() => {
-          // The API profile remains the source of truth even if the cache write fails.
+
         });
       }
 
@@ -114,7 +97,7 @@ export const updateProfile = createAsyncThunk<AuthUser, ProfileUpdateInput, Prof
 
       if (token) {
         await saveStoredSession({ token, user }).catch(() => {
-          // Ignore cache write failures; the profile update itself succeeded.
+
         });
       }
 

@@ -1,23 +1,5 @@
-/**
- * ==============================================================================
- * FUNGSI FILE: date.ts
- * File ini digunakan untuk menunjang utilitas dan tipe data aplikasi.
- * 
- * IMPLEMENTASI MATERI KULIAH:
- * - 4. Props And State: Penerusan data via props & manajemen state lokal.
- * - 5. Navigasi: Expo Router rute file-based.
- * - 6. React Hooks: Penggunaan useState dan useEffect.
- * - 8. React Redux: useSelector & useDispatch untuk global state.
- * - 9. CRUD using API: Komunikasi endpoint backend (GET, POST, PATCH, DELETE).
- * - 10. Authentication & Authorization: Validasi token JWT & session.
- * ==============================================================================
- */
-/**
- * Date helpers for tasks.
- *
- * Tasks store `date` as a local `YYYY-MM-DD` string and `time` as `HH:mm`,
- * which keeps Redux state serialisable and avoids timezone surprises.
- */
+
+
 
 const MONTHS_SHORT = [
   'Jan',
@@ -95,7 +77,7 @@ export const isTomorrow = (dateString: string): boolean => dayDifference(dateStr
 
 export const isOverdue = (dateString: string): boolean => dayDifference(dateString) < 0;
 
-/** "Today", "Tomorrow", "Yesterday", "2 days ago", "12 Dec 2026" */
+
 export const formatRelativeDate = (dateString: string): string => {
   const difference = dayDifference(dateString);
 
@@ -108,13 +90,13 @@ export const formatRelativeDate = (dateString: string): string => {
   return `${date.getDate()} ${MONTHS_SHORT[date.getMonth()]} ${date.getFullYear()}`;
 };
 
-/** "12 Dec 2026" */
+
 export const formatTaskDate = (dateString: string): string => {
   const date = parseTaskDate(dateString);
   return `${date.getDate()} ${MONTHS_SHORT[date.getMonth()]} ${date.getFullYear()}`;
 };
 
-/** "Sunday, 6 December 2026" */
+
 export const formatFullDate = (date: Date = new Date()): string =>
   `${DAYS_LONG[date.getDay()]}, ${date.getDate()} ${MONTHS_LONG[date.getMonth()]} ${date.getFullYear()}`;
 

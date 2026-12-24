@@ -1,17 +1,4 @@
-/**
- * ==============================================================================
- * FUNGSI FILE: notificationService.ts
- * File ini digunakan untuk menghubungkan aplikasi dengan REST API backend menggunakan Axios dan local storage.
- * 
- * IMPLEMENTASI MATERI KULIAH:
- * - 4. Props And State: Penerusan data via props & manajemen state lokal.
- * - 5. Navigasi: Expo Router rute file-based.
- * - 6. React Hooks: Penggunaan useState dan useEffect.
- * - 8. React Redux: useSelector & useDispatch untuk global state.
- * - 9. CRUD using API: Komunikasi endpoint backend (GET, POST, PATCH, DELETE).
- * - 10. Authentication & Authorization: Validasi token JWT & session.
- * ==============================================================================
- */
+
 import * as Notifications from 'expo-notifications';
 import { Platform } from 'react-native';
 
@@ -21,7 +8,7 @@ import { getReminderDate } from '../utils/reminder';
 
 const CHANNEL_ID = 'task-reminders';
 
-/** Expo web has no local notification support; the UI degrades gracefully. */
+
 export const NOTIFICATIONS_SUPPORTED = Platform.OS !== 'web';
 
 let configurationPromise: Promise<void> | null = null;
@@ -34,7 +21,7 @@ const safely = async <T>(operation: () => Promise<T>, fallback: T): Promise<T> =
   }
 };
 
-/** Sets the foreground presentation handler and the Android channel. */
+
 export function configureNotifications(): Promise<void> {
   if (!NOTIFICATIONS_SUPPORTED) return Promise.resolve();
   if (configurationPromise) return configurationPromise;
@@ -60,7 +47,7 @@ export function configureNotifications(): Promise<void> {
         });
       }
     } catch {
-      // Retry on the next call if the native module was not ready yet.
+
       configurationPromise = null;
     }
   })();
@@ -89,10 +76,7 @@ type ScheduleTaskReminderInput = {
   reminder: ReminderOption;
 };
 
-/**
- * Schedules one local notification for a task. Returns the notification id, or
- * null when the reminder is disabled, already in the past, or not permitted.
- */
+
 export async function scheduleTaskReminder({
   taskId,
   subject,
@@ -144,14 +128,14 @@ export async function cancelTaskReminder(notificationId?: string | null): Promis
   await safely(() => Notifications.cancelScheduledNotificationAsync(notificationId), null);
 }
 
-/** Cancels every scheduled CampusFlow reminder (used when logging out). */
+
 export async function cancelAllTaskReminders(): Promise<void> {
   if (!NOTIFICATIONS_SUPPORTED) return;
 
   await safely(() => Notifications.cancelAllScheduledNotificationsAsync(), undefined);
 }
 
-/** Opens the matching task detail when the user taps a reminder. */
+
 export function listenForNotificationResponse(handler: (path: string) => void): () => void {
   if (!NOTIFICATIONS_SUPPORTED) return () => {};
 
@@ -167,10 +151,7 @@ export function listenForNotificationResponse(handler: (path: string) => void): 
   }
 }
 
-/**
- * Handles a notification tap that launched the app from a cold start. The
- * stored response is cleared so the same route is not pushed again on reload.
- */
+
 export function takeInitialNotificationPath(): string | null {
   if (!NOTIFICATIONS_SUPPORTED) return null;
 

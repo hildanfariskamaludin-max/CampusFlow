@@ -1,17 +1,4 @@
-/**
- * ==============================================================================
- * FUNGSI FILE: AuthLayout.tsx
- * File ini digunakan untuk menyediakan komponen UI modular (Props and State).
- * 
- * IMPLEMENTASI MATERI KULIAH:
- * - 4. Props And State: Penerusan data via props & manajemen state lokal.
- * - 5. Navigasi: Expo Router rute file-based.
- * - 6. React Hooks: Penggunaan useState dan useEffect.
- * - 8. React Redux: useSelector & useDispatch untuk global state.
- * - 9. CRUD using API: Komunikasi endpoint backend (GET, POST, PATCH, DELETE).
- * - 10. Authentication & Authorization: Validasi token JWT & session.
- * ==============================================================================
- */
+
 import { Ionicons } from '@expo/vector-icons';
 import type { ReactNode } from 'react';
 import { KeyboardAvoidingView, Platform, ScrollView, StyleSheet, Text, View } from 'react-native';
@@ -28,10 +15,7 @@ type AuthLayoutProps = {
   tagline?: string;
 };
 
-/**
- * Shared shell for Login and Register: navy hero with the CampusFlow brand
- * and a white rounded sheet that holds the form.
- */
+
 export default function AuthLayout({
   children,
   tagline = 'Your campus tasks, one calm place.',
@@ -72,7 +56,7 @@ export default function AuthLayout({
         </View>
       </ScrollView>
 
-      {/* Keeps the status bar readable while long forms scroll under it. */}
+      {}
       <View style={[styles.statusBarBackdrop, { height: insets.top }]} pointerEvents="none" />
     </KeyboardAvoidingView>
   );

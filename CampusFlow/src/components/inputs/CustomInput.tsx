@@ -1,17 +1,4 @@
-/**
- * ==============================================================================
- * FUNGSI FILE: CustomInput.tsx
- * File ini digunakan untuk menyediakan komponen UI modular (Props and State).
- * 
- * IMPLEMENTASI MATERI KULIAH:
- * - 4. Props And State: Penerusan data via props & manajemen state lokal.
- * - 5. Navigasi: Expo Router rute file-based.
- * - 6. React Hooks: Penggunaan useState dan useEffect.
- * - 8. React Redux: useSelector & useDispatch untuk global state.
- * - 9. CRUD using API: Komunikasi endpoint backend (GET, POST, PATCH, DELETE).
- * - 10. Authentication & Authorization: Validasi token JWT & session.
- * ==============================================================================
- */
+
 import { Ionicons } from '@expo/vector-icons';
 import { useState } from 'react';
 import { Pressable, StyleSheet, Text, TextInput, View } from 'react-native';
@@ -43,10 +30,7 @@ type CustomInputProps = {
   style?: StyleProp<ViewStyle>;
 };
 
-/**
- * Shared labeled input used by every form in the app.
- * Handles focus styling, inline errors, and password visibility toggles.
- */
+
 export default function CustomInput({
   label,
   value,

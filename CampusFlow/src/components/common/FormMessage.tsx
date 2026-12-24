@@ -1,17 +1,4 @@
-/**
- * ==============================================================================
- * FUNGSI FILE: FormMessage.tsx
- * File ini digunakan untuk menyediakan komponen UI modular (Props and State).
- * 
- * IMPLEMENTASI MATERI KULIAH:
- * - 4. Props And State: Penerusan data via props & manajemen state lokal.
- * - 5. Navigasi: Expo Router rute file-based.
- * - 6. React Hooks: Penggunaan useState dan useEffect.
- * - 8. React Redux: useSelector & useDispatch untuk global state.
- * - 9. CRUD using API: Komunikasi endpoint backend (GET, POST, PATCH, DELETE).
- * - 10. Authentication & Authorization: Validasi token JWT & session.
- * ==============================================================================
- */
+
 import { Ionicons } from '@expo/vector-icons';
 import { StyleSheet, Text, View } from 'react-native';
 import type { StyleProp, ViewStyle } from 'react-native';
@@ -34,7 +21,7 @@ const ICONS: Record<NonNullable<FormMessageProps['tone']>, IoniconName> = {
   success: 'checkmark-circle-outline',
 };
 
-/** Inline feedback banner used for API errors and form notices. */
+
 export default function FormMessage({ message, tone = 'error', style }: FormMessageProps) {
   return (
     <View accessibilityRole="alert" style={[styles.container, style]}>

@@ -1,17 +1,4 @@
-/**
- * ==============================================================================
- * FUNGSI FILE: DateTimeField.tsx
- * File ini digunakan untuk menyediakan komponen UI modular (Props and State).
- * 
- * IMPLEMENTASI MATERI KULIAH:
- * - 4. Props And State: Penerusan data via props & manajemen state lokal.
- * - 5. Navigasi: Expo Router rute file-based.
- * - 6. React Hooks: Penggunaan useState dan useEffect.
- * - 8. React Redux: useSelector & useDispatch untuk global state.
- * - 9. CRUD using API: Komunikasi endpoint backend (GET, POST, PATCH, DELETE).
- * - 10. Authentication & Authorization: Validasi token JWT & session.
- * ==============================================================================
- */
+
 import { Ionicons } from '@expo/vector-icons';
 import DateTimePicker from '@react-native-community/datetimepicker';
 import type { DateTimePickerEvent } from '@react-native-community/datetimepicker';
@@ -39,11 +26,7 @@ type DateTimeFieldProps = {
   onChange: (value: Date) => void;
 };
 
-/**
- * Pressable date / time field with a native picker.
- * Android uses the system dialog, iOS uses a bottom sheet with a spinner,
- * so both platforms stay inside the blue-white design.
- */
+
 export default function DateTimeField({
   label,
   value,

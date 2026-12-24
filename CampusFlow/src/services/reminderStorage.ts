@@ -1,26 +1,7 @@
-/**
- * ==============================================================================
- * FUNGSI FILE: reminderStorage.ts
- * File ini digunakan untuk menghubungkan aplikasi dengan REST API backend menggunakan Axios dan local storage.
- * 
- * IMPLEMENTASI MATERI KULIAH:
- * - 4. Props And State: Penerusan data via props & manajemen state lokal.
- * - 5. Navigasi: Expo Router rute file-based.
- * - 6. React Hooks: Penggunaan useState dan useEffect.
- * - 8. React Redux: useSelector & useDispatch untuk global state.
- * - 9. CRUD using API: Komunikasi endpoint backend (GET, POST, PATCH, DELETE).
- * - 10. Authentication & Authorization: Validasi token JWT & session.
- * ==============================================================================
- */
+
 import AsyncStorage from '@react-native-async-storage/async-storage';
 
-/**
- * Device-local mapping:
- *   user id -> { [task id]: scheduled local notification id }
- *
- * The backend never stores `reminderId`; it only exists on this device so the
- * app can cancel or reschedule the right notification after API operations.
- */
+
 const STORAGE_KEY = 'campusflow.reminders.v1';
 
 export type ReminderMap = Record<string, string>;
@@ -57,7 +38,7 @@ async function writeStore(store: ReminderStore): Promise<void> {
   try {
     await AsyncStorage.setItem(STORAGE_KEY, JSON.stringify(store));
   } catch {
-    // Reminder ids are best-effort local metadata.
+
   }
 }
 
@@ -82,7 +63,7 @@ export async function clearAllReminderMaps(): Promise<void> {
   try {
     await AsyncStorage.removeItem(STORAGE_KEY);
   } catch {
-    // Storage failures should not block logout.
+
   }
 }
 

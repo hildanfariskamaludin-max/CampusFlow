@@ -1,30 +1,11 @@
-/**
- * ==============================================================================
- * FUNGSI FILE: api.ts
- * File ini digunakan untuk menghubungkan aplikasi dengan REST API backend menggunakan Axios dan local storage.
- * 
- * IMPLEMENTASI MATERI KULIAH:
- * - 4. Props And State: Penerusan data via props & manajemen state lokal.
- * - 5. Navigasi: Expo Router rute file-based.
- * - 6. React Hooks: Penggunaan useState dan useEffect.
- * - 8. React Redux: useSelector & useDispatch untuk global state.
- * - 9. CRUD using API: Komunikasi endpoint backend (GET, POST, PATCH, DELETE).
- * - 10. Authentication & Authorization: Validasi token JWT & session.
- * ==============================================================================
- */
+
 import axios from 'axios';
 import Constants from 'expo-constants';
 import { Platform } from 'react-native';
 
 import { clearStoredSession, getStoredToken } from './sessionStorage';
 
-/**
- * Resolves the backend base URL:
- * 1. EXPO_PUBLIC_API_URL when configured (required for production/APK builds).
- * 2. localhost on web.
- * 3. The Expo dev-server host on a physical device in Expo Go, so the phone
- *    reaches the computer on the same Wi-Fi network automatically.
- */
+
 function resolveBaseUrl(): string {
   if (Platform.OS === 'web') return 'http://localhost:5000/api';
 
@@ -45,11 +26,7 @@ function resolveBaseUrl(): string {
 
 export const API_BASE_URL = resolveBaseUrl();
 
-/**
- * Shared Axios instance for all CampusFlow REST API requests.
- * The request interceptor attaches the stored JWT; protected-endpoint 401
- * responses clear the session through the registered handler.
- */
+
 const api = axios.create({ // [CRUD/API]: Axios client untuk request ke MySQL.
   baseURL: API_BASE_URL,
   timeout: 15000,
@@ -93,10 +70,7 @@ api.interceptors.response.use(
   }
 );
 
-/**
- * Converts Axios/network failures into a short message that is safe to show in
- * the UI. Backend validation messages are passed through unchanged.
- */
+
 export function getApiErrorMessage(
   error: unknown,
   fallback = 'Something went wrong. Please try again.'

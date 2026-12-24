@@ -1,17 +1,4 @@
-/**
- * ==============================================================================
- * FUNGSI FILE: TaskForm.tsx
- * File ini digunakan untuk menyediakan komponen UI modular (Props and State).
- * 
- * IMPLEMENTASI MATERI KULIAH:
- * - 4. Props And State: Penerusan data via props & manajemen state lokal.
- * - 5. Navigasi: Expo Router rute file-based.
- * - 6. React Hooks: Penggunaan useState dan useEffect.
- * - 8. React Redux: useSelector & useDispatch untuk global state.
- * - 9. CRUD using API: Komunikasi endpoint backend (GET, POST, PATCH, DELETE).
- * - 10. Authentication & Authorization: Validasi token JWT & session.
- * ==============================================================================
- */
+
 import { useState } from 'react';
 import {
   KeyboardAvoidingView,
@@ -42,10 +29,7 @@ type TaskFormProps = {
   onSubmit: (values: TaskInput) => void | Promise<void>;
 };
 
-/**
- * Shared form for Add Task and Edit Task so both screens stay identical.
- * Collects the product fields plus an optional local notification reminder.
- */
+
 export default function TaskForm({
   initialValues,
   submitLabel = 'Save Task',

@@ -1,17 +1,4 @@
-/**
- * ==============================================================================
- * FUNGSI FILE: LoginScreen.tsx
- * File ini digunakan untuk menangani layar fitur utama aplikasi (Home, Auth, Profile, Task).
- * 
- * IMPLEMENTASI MATERI KULIAH:
- * - 4. Props And State: Penerusan data via props & manajemen state lokal.
- * - 5. Navigasi: Expo Router rute file-based.
- * - 6. React Hooks: Penggunaan useState dan useEffect.
- * - 8. React Redux: useSelector & useDispatch untuk global state.
- * - 9. CRUD using API: Komunikasi endpoint backend (GET, POST, PATCH, DELETE).
- * - 10. Authentication & Authorization: Validasi token JWT & session.
- * ==============================================================================
- */
+
 import { useRouter } from 'expo-router'; // NAVIGASI: hook untuk pindah ke screen Register.
 import { useState } from 'react'; // REACT HOOK: menyimpan input dan status form.
 import { StyleSheet, Text, View } from 'react-native';
@@ -38,7 +25,7 @@ export default function LoginScreen() {
   const router = useRouter(); // NAVIGASI: inisialisasi router.
   const dispatch = useAppDispatch(); // REDUX: inisialisasi dispatcher.
 
-  // STATE: manajemen data form dan error.
+
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
   const [errors, setErrors] = useState<LoginErrors>({});

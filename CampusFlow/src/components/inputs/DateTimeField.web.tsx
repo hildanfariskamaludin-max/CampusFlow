@@ -1,17 +1,4 @@
-/**
- * ==============================================================================
- * FUNGSI FILE: DateTimeField.web.tsx
- * File ini digunakan untuk menyediakan komponen UI modular (Props and State).
- * 
- * IMPLEMENTASI MATERI KULIAH:
- * - 4. Props And State: Penerusan data via props & manajemen state lokal.
- * - 5. Navigasi: Expo Router rute file-based.
- * - 6. React Hooks: Penggunaan useState dan useEffect.
- * - 8. React Redux: useSelector & useDispatch untuk global state.
- * - 9. CRUD using API: Komunikasi endpoint backend (GET, POST, PATCH, DELETE).
- * - 10. Authentication & Authorization: Validasi token JWT & session.
- * ==============================================================================
- */
+
 import { Ionicons } from '@expo/vector-icons';
 import { useState } from 'react';
 import type { ChangeEvent } from 'react';
@@ -30,13 +17,7 @@ type DateTimeFieldProps = {
   onChange: (value: Date) => void;
 };
 
-/**
- * Web preview version of DateTimeField.
- *
- * @react-native-community/datetimepicker has no web implementation, so the
- * browser build uses the native HTML date/time input instead. The native
- * (Expo Go) version keeps using the platform picker.
- */
+
 export default function DateTimeField({
   label,
   value,

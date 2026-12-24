@@ -1,17 +1,4 @@
-/**
- * ==============================================================================
- * FUNGSI FILE: taskSlice.ts
- * File ini digunakan untuk mengelola State Management Redux secara global.
- * 
- * IMPLEMENTASI MATERI KULIAH:
- * - 4. Props And State: Penerusan data via props & manajemen state lokal.
- * - 5. Navigasi: Expo Router rute file-based.
- * - 6. React Hooks: Penggunaan useState dan useEffect.
- * - 8. React Redux: useSelector & useDispatch untuk global state.
- * - 9. CRUD using API: Komunikasi endpoint backend (GET, POST, PATCH, DELETE).
- * - 10. Authentication & Authorization: Validasi token JWT & session.
- * ==============================================================================
- */
+
 import { createSlice, createAsyncThunk, type PayloadAction } from '@reduxjs/toolkit';
 
 import { getApiErrorMessage } from '../../services/api';
@@ -35,10 +22,7 @@ import type { Task, TaskInput } from '../../types/models';
 import type { RootState } from '../index';
 import { endSession } from './authSlice';
 
-/**
- * Task state backed by the MySQL API. Tasks are scoped to the authenticated
- * user on the server; local notification ids are tracked separately on-device.
- */
+
 type TaskLoadStatus = 'idle' | 'loading' | 'succeeded' | 'failed';
 
 type TaskState = {
@@ -73,11 +57,7 @@ async function putReminderMapping(
   await saveReminderMap(userId, map);
 }
 
-/**
- * Loads tasks from the API, then attaches local notification ids. Active tasks
- * without a mapping are scheduled (useful on a new device or after reinstall);
- * mappings for finished/missing tasks are cancelled and dropped.
- */
+
 export const fetchTasks = createAsyncThunk<Task[], void, TaskThunkConfig>( // [REDUX + CRUD/API]: thunk mengambil tugas dari backend dan mengisi Redux.
   'tasks/fetchTasks',
   async (_, { getState, rejectWithValue }) => {
@@ -140,7 +120,7 @@ export const fetchTasks = createAsyncThunk<Task[], void, TaskThunkConfig>( // [R
     }
   },
   {
-    // Avoid duplicate reminder scheduling when two loads overlap.
+
     condition: (_, { getState }) => getState().tasks.status !== 'loading',
   }
 );
@@ -274,7 +254,7 @@ const taskSlice = createSlice({
         state.error = null;
       })
       .addCase(fetchTasks.rejected, (state, action) => {
-        // Ignore rejections from a request that started before the session ended.
+
         if (state.status !== 'loading') return;
         state.status = 'failed';
         state.error = action.payload ?? 'Unable to load your tasks.';
